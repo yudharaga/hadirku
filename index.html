@@ -1,0 +1,664 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>HadirKu — Absensi, Project & Payroll (Sample/Demo)</title>
+<meta name="description" content="HadirKu versi tes Sample/Demo: absensi wajah+GPS (konsep demo), master project, biaya tenaga, gaji, kasbon, slip gaji. Data lokal di perangkat.">
+<!-- HADIRKU-PROJECT-PAYROLL-v1 · HADIRKU-PWA-v1 -->
+<meta name="theme-color" content="#0b2a4a">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="HadirKu">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+<style>
+:root{--navy:#0b2a4a;--navy2:#123a63;--blue:#2563eb;--cyan:#0891b2;--bg:#eef3f8;--card:#fff;--ink:#16283c;--muted:#64788d;--line:#dbe5ef;--green:#15803d;--greenbg:#dcfce7;--red:#b91c1c;--redbg:#fee2e2;--amber:#b45309;--amberbg:#fef3c7;--orange:#ea580c;--radius:16px;--shadow:0 2px 12px rgba(11,42,74,.08)}
+*{box-sizing:border-box;margin:0;padding:0}body{font-family:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink);font-size:15px;line-height:1.45}
+button{font:inherit;cursor:pointer}input,select,textarea{font:inherit}.hidden{display:none!important}
+.badge{display:inline-flex;align-items:center;gap:5px;border-radius:999px;padding:3px 10px;font-size:11px;font-weight:800;letter-spacing:.04em;background:var(--amberbg);color:var(--amber)}
+.badge.light{background:rgba(255,255,255,.16);color:#fff}.pill{display:inline-flex;border-radius:999px;padding:2px 9px;font-size:12px;font-weight:700;white-space:nowrap;flex-shrink:0;height:fit-content}
+.p-green{background:var(--greenbg);color:var(--green)}.p-red{background:var(--redbg);color:var(--red)}.p-amber{background:var(--amberbg);color:var(--amber)}.p-blue{background:#dbeafe;color:#1d4ed8}.p-grey{background:#e2e8f0;color:#475569}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;border:0;border-radius:12px;padding:11px 16px;font-weight:800;background:var(--blue);color:#fff;transition:.15s}.btn:active{transform:scale(.97)}
+.btn.navy{background:var(--navy)}.btn.green{background:#15803d}.btn.red{background:#b91c1c}.btn.ghost{background:#fff;color:var(--navy);border:1.5px solid var(--line)}.btn.small{padding:7px 12px;font-size:13px;border-radius:10px}.btn:disabled{opacity:.45;cursor:not-allowed}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:18px}
+input[type=text],input[type=password],input[type=number],input[type=time],input[type=month],select,textarea{width:100%;border:1.5px solid var(--line);border-radius:11px;padding:10px 12px;background:#fff;color:var(--ink);outline:none}
+input:focus,select:focus,textarea:focus{border-color:var(--blue);box-shadow:0 0 0 3px #bfdbfe}
+label.lab{display:block;font-size:12px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);margin:0 0 6px}
+table{width:100%;border-collapse:collapse;font-size:14px}th{text-align:left;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);padding:9px 8px;border-bottom:2px solid var(--line)}td{padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+.tblwrap{overflow-x:auto}.muted{color:var(--muted)}.small{font-size:13px}.right{text-align:right}.bar{height:10px;border-radius:999px;background:#e2e8f0;overflow:hidden}.bar>i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,var(--cyan),var(--blue))}
+.avatar{width:42px;height:42px;border-radius:50%;color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+/* LOGIN */
+#loginPage{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:18px;background:radial-gradient(900px 500px at 12% 8%,#1d4ed8 0%,transparent 55%),radial-gradient(700px 500px at 92% 92%,#0891b255 0%,transparent 55%),linear-gradient(150deg,#071d35,#0b2a4a 55%,#123a63)}
+.login-wrap{width:100%;max-width:960px;display:grid;grid-template-columns:1.15fr 1fr;background:#fff;border-radius:22px;overflow:hidden;box-shadow:0 24px 60px rgba(0,0,0,.35)}
+.login-brand{background:linear-gradient(160deg,#0b2a4a,#123a63);color:#e7f0fa;padding:40px;display:flex;flex-direction:column;gap:15px}
+.login-brand .logo{font-size:34px;font-weight:900;letter-spacing:-.5px}.login-brand .logo span{color:#38bdf8}
+.login-brand ul{list-style:none;display:grid;gap:9px;color:#c3d6ea;font-size:14px}.login-brand li::before{content:"✓ ";color:#38bdf8;font-weight:900}
+.login-form{padding:38px 34px;display:flex;flex-direction:column;gap:14px;justify-content:center}
+.login-form h1{font-size:23px}.demo-box{background:#fffbeb;border:1.5px dashed #f59e0b;border-radius:12px;padding:12px 14px;font-size:13.5px}
+.err{background:var(--redbg);color:var(--red);border-radius:10px;padding:10px 12px;font-size:13.5px;font-weight:600}
+.install-box{background:#eff6ff;border:1.5px solid #bfdbfe;border-radius:12px;padding:12px 14px;font-size:13.5px;display:grid;gap:8px}
+.install-box ol{margin:0 0 0 18px;display:grid;gap:4px;color:#334155}
+.install-box .btn{width:100%}
+/* APP */
+#app{display:none;min-height:100vh}
+aside{position:fixed;inset:0 auto 0 0;width:238px;background:linear-gradient(180deg,#0b2a4a,#0e3358);color:#dbeafe;padding:20px 14px;display:flex;flex-direction:column;gap:6px;z-index:20}
+aside .logo{font-size:25px;font-weight:900;color:#fff;padding:2px 10px 4px}aside .logo span{color:#38bdf8}
+aside .sub{font-size:12px;color:#93b4d4;padding:0 10px 14px}
+.navbtn{display:flex;align-items:center;gap:11px;width:100%;text-align:left;background:transparent;border:0;color:#c3d6ea;font-weight:700;padding:11px 12px;border-radius:11px}
+.navbtn:hover{background:rgba(255,255,255,.08);color:#fff}.navbtn.active{background:var(--blue);color:#fff}
+aside .foot{margin-top:auto;font-size:12px;color:#93b4d4;padding:10px;line-height:1.6}
+main{margin-left:238px;padding:24px 26px 90px;max-width:1240px}
+.topbar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:18px}
+.topbar h2{font-size:25px;letter-spacing:-.3px}.topbar .clock{font-weight:800;color:var(--navy)}
+.grid{display:grid;gap:15px}.g4{grid-template-columns:repeat(4,1fr)}.g3{grid-template-columns:repeat(3,1fr)}.g2{grid-template-columns:repeat(2,1fr)}
+.kpi .n{font-size:31px;font-weight:900;letter-spacing:-.5px}.kpi .t{font-size:12.5px;font-weight:800;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+h3.sec{font-size:17px;margin-bottom:4px}.row{display:flex;gap:12px;align-items:center}.spread{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.feed{display:grid;gap:0}.feed .item{display:flex;gap:12px;padding:11px 0;border-bottom:1px solid var(--line)}.feed .item:last-child{border-bottom:0}
+.formgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:13px}.formgrid .full{grid-column:1/-1}
+.seg{display:flex;gap:8px;flex-wrap:wrap}.seg button{border:1.5px solid var(--line);background:#fff;border-radius:11px;padding:9px 14px;font-weight:800;color:var(--muted)}
+.seg button.on{background:var(--navy);border-color:var(--navy);color:#fff}
+.switchrow{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid var(--line)}
+.switch{width:52px;height:30px;border-radius:999px;border:0;background:#cbd5e1;position:relative;flex-shrink:0;transition:.15s}
+.switch::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:.15s}
+.switch.on{background:var(--blue)}.switch.on.danger{background:var(--red)}.switch.on::after{left:25px}
+.note{background:#eff6ff;border:1px solid #bfdbfe;border-radius:12px;padding:12px 14px;font-size:13.5px}
+.note.amber{background:#fffbeb;border-color:#fde68a}
+.price{font-size:29px;font-weight:900;letter-spacing:-.4px}.pricecard{position:relative}.pricecard.hot{border:2px solid var(--blue)}
+.pricecard ul{list-style:none;display:grid;gap:8px;margin-top:12px;font-size:14px}.pricecard li::before{content:"✓ ";color:var(--green);font-weight:900}
+.modal{position:fixed;inset:0;background:rgba(7,29,53,.55);display:flex;align-items:center;justify-content:center;padding:16px;z-index:50}
+.modal .box{background:#fff;border-radius:18px;padding:22px;width:100%;max-width:520px;max-height:90vh;overflow:auto}
+#toast{position:fixed;left:50%;bottom:84px;transform:translateX(-50%) translateY(20px);background:var(--navy);color:#fff;font-weight:700;padding:12px 20px;border-radius:999px;box-shadow:0 10px 30px rgba(0,0,0,.3);opacity:0;pointer-events:none;transition:.25s;z-index:60;max-width:92vw;text-align:center}
+#toast.show{opacity:1;transform:translateX(-50%)}
+.bottomnav{display:none}
+@media(max-width:900px){.g4{grid-template-columns:repeat(2,1fr)}.g3,.g2{grid-template-columns:1fr}.login-wrap{grid-template-columns:1fr}.login-brand{padding:28px}.login-form{padding:26px 22px}
+aside{display:none}main{margin-left:0;padding:16px 14px 96px}
+.bottomnav{display:flex;position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);z-index:30;padding:6px 4px calc(6px + env(safe-area-inset-bottom));overflow-x:auto}
+.bottomnav button{flex:1;min-width:64px;background:none;border:0;font-size:11px;font-weight:800;color:var(--muted);padding:7px 2px;border-radius:10px;display:flex;flex-direction:column;align-items:center;gap:2px}
+.bottomnav button .ic{font-size:19px}.bottomnav button.active{color:var(--blue);background:#eff6ff}.formgrid{grid-template-columns:1fr}}
+@media print{aside,.bottomnav,.topbar .noprint,.noprint{display:none!important}main{margin:0;padding:0}body{background:#fff}.card{box-shadow:none}}
+</style>
+</head>
+<body>
+
+<!-- ============ LOGIN ============ -->
+<div id="loginPage">
+  <div class="login-wrap">
+    <div class="login-brand">
+      <div><span class="badge light">SAMPLE / DEMO</span></div>
+      <div class="logo">Hadir<span>Ku</span></div>
+      <p style="color:#c3d6ea">Absensi terverifikasi yang langsung jadi biaya project dan slip gaji. Versi tes untuk dibuka dari HP — data contoh fiktif, tersimpan lokal di perangkat ini.</p>
+      <ul>
+        <li>Scan wajah + GPS geofence per project (konsep demo di web)</li>
+        <li>Master project: koordinat, radius, anggaran upah</li>
+        <li>Pindah project di tengah hari, upah dibagi menurut jam</li>
+        <li>Gaji otomatis, kasbon, slip gaji siap salin WhatsApp</li>
+        <li>Dashboard biaya tenaga per project vs anggaran</li>
+      </ul>
+      <p class="small" style="color:#93b4d4">Catatan jujur: ini versi web statis untuk tes tampilan & alur. Scan wajah asli dan anti fake GPS berjalan di aplikasi Android (APK); di sini ditampilkan sebagai simulasi berlabel demo. Data tidak tersimpan di server — hanya di browser perangkat ini.</p>
+    </div>
+    <form class="login-form" id="loginForm">
+      <div><span class="badge">PROTOTIPE DEMO</span></div>
+      <h1>Masuk sebagai Admin</h1>
+      <p class="muted small">Satu user demo admin untuk tes semua menu: dashboard, absen demo, project, pekerja, gaji & kasbon, rekap.</p>
+      <div><label class="lab" for="username">Username</label><input type="text" id="username" autocomplete="username" placeholder="admin"></div>
+      <div><label class="lab" for="password">Password</label><input type="password" id="password" autocomplete="current-password" placeholder="••••••••"></div>
+      <div class="err hidden" id="loginErr">Username atau password salah. Pakai akun demo di bawah ini.</div>
+      <button class="btn" type="submit" style="padding:14px">Masuk HadirKu</button>
+      <div class="demo-box"><b>Akun demo admin (Sample/Demo):</b><br>Username: <b>admin</b> &nbsp;·&nbsp; Password: <b>admin123</b><br><span class="muted">Ketuk tombol di bawah untuk isi otomatis.</span><br><button type="button" class="btn ghost small" id="fillDemo" style="margin-top:8px">Isi akun demo</button></div>
+      <div class="install-box" id="installBox">
+        <b>📱 Pasang HadirKu di HP</b>
+        <span class="muted">Jadikan web app: ikon di layar utama, tampil full-screen kayak aplikasi, tetap bisa dibuka offline. Data tetap Sample/Demo lokal di perangkat ini.</span>
+        <button type="button" class="btn navy" id="installBtn">Pasang di HP</button>
+        <div class="hidden" id="installHelp">
+          <b>Cara pasang manual (Chrome Android):</b>
+          <ol>
+            <li>Buka halaman ini di <b>Chrome</b> HP.</li>
+            <li>Ketuk menu <b>⋮</b> di kanan atas.</li>
+            <li>Pilih <b>“Tambahkan ke layar utama”</b> / <b>“Instal aplikasi”</b>.</li>
+            <li>Ketuk <b>Pasang / Tambah</b> — ikon HadirKu muncul di layar utama.</li>
+          </ol>
+          <span class="muted">Di iPhone (Safari): tombol Bagikan → “Tambahkan ke Layar Utama”.</span>
+        </div>
+        <span class="muted hidden" id="installDone">✅ HadirKu sudah terpasang / dibuka sebagai aplikasi di perangkat ini.</span>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- ============ APP ============ -->
+<div id="app">
+  <aside>
+    <div class="logo">Hadir<span>Ku</span></div>
+    <div class="sub">Absensi · Project · Payroll<br><span class="badge light" style="margin-top:6px">SAMPLE / DEMO</span></div>
+    <div id="sideNav"></div>
+    <div class="foot">Data contoh fiktif, tersimpan lokal di browser perangkat ini (bukan server).<br><button class="btn ghost small" id="logoutBtn" style="margin-top:8px">Keluar</button></div>
+  </aside>
+  <main>
+    <div class="topbar">
+      <div><h2 id="pageTitle">Dashboard</h2><div class="muted small" id="pageSub"></div></div>
+      <div class="row noprint"><span class="badge">SAMPLE / DEMO · DATA LOKAL</span><span class="clock" id="clock"></span></div>
+    </div>
+    <div id="view"></div>
+  </main>
+  <nav class="bottomnav" id="bottomNav"></nav>
+</div>
+
+<div id="modalRoot"></div>
+<div id="toast"></div>
+
+<script>
+"use strict";
+/* HADIRKU-PROJECT-PAYROLL-v1 — versi statis GitHub Pages, data lokal localStorage */
+const LS_KEY="hadirku-demo-v1";
+const rp=n=>"Rp"+Math.round(n).toLocaleString("id-ID");
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const AV=["#2563eb","#0891b2","#7c3aed","#db2777","#ea580c","#16a34a","#0f766e"];
+const avColor=n=>{let h=0;for(const c of n)h=(h*31+c.charCodeAt(0))%997;return AV[h%AV.length]};
+const initials=n=>n.split(" ").slice(0,2).map(w=>w[0]||"").join("").toUpperCase();
+function witaNow(){return new Date(new Date().toLocaleString("en-US",{timeZone:"Asia/Makassar"}))}
+function dateKey(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+function todayKey(){return dateKey(witaNow())}
+function timeLabel(d){return String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0")}
+function fmtDate(k){return new Date(k+"T12:00:00+08:00").toLocaleDateString("id-ID",{timeZone:"Asia/Makassar",weekday:"short",day:"numeric",month:"short"})}
+let toastT;function toast(msg){const t=document.getElementById("toast");t.textContent=msg;t.classList.add("show");clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove("show"),3200)}
+
+/* ---------- Seed data contoh fiktif ---------- */
+function seed(){
+  const projects=[
+    {id:1,name:"Kantor Pusat Denpasar",address:"Denpasar, Bali",lat:-8.67324,lng:115.20338,radiusM:200,budgetIdr:15000000},
+    {id:2,name:"Hotel Mövenpick Jimbaran",address:"Jimbaran, Kuta Selatan, Badung",lat:-8.78182,lng:115.15838,radiusM:300,budgetIdr:40000000},
+    {id:3,name:"Hotel Seminyak",address:"Jl. Seminyak, Kerobokan, Badung",lat:-8.65555,lng:115.15765,radiusM:250,budgetIdr:25000000}];
+  const employees=[
+    {id:1,name:"Budi Santoso",position:"Mandor",wageType:"harian",wageIdr:250000,projectId:2,shiftStart:"08:00",shiftEnd:"17:00"},
+    {id:2,name:"Nyoman Suardana",position:"Tukang",wageType:"harian",wageIdr:180000,projectId:2,shiftStart:"08:00",shiftEnd:"17:00"},
+    {id:3,name:"Made Wirawan",position:"Tukang",wageType:"harian",wageIdr:180000,projectId:3,shiftStart:"08:00",shiftEnd:"17:00"},
+    {id:4,name:"Putu Eka Saputra",position:"Helper",wageType:"harian",wageIdr:130000,projectId:3,shiftStart:"09:00",shiftEnd:"18:00"},
+    {id:5,name:"Ketut Artawan",position:"Tukang",wageType:"harian",wageIdr:170000,projectId:1,shiftStart:"08:00",shiftEnd:"17:00"},
+    {id:6,name:"Ayu Lestari",position:"Staff",wageType:"bulanan",wageIdr:3500000,projectId:1,shiftStart:"08:00",shiftEnd:"17:00"}];
+  const att=[];let aid=1;const today=witaNow();
+  const mins=s=>{const[a,b]=s.split(":").map(Number);return a*60+b};
+  const lab=m=>String(Math.floor(m/60)).padStart(2,"0")+":"+String(m%60).padStart(2,"0");
+  for(let d=13;d>=1;d--){
+    const dt=new Date(today);dt.setDate(dt.getDate()-d);if(dt.getDay()===0)continue;
+    const dk=dateKey(dt);
+    employees.forEach((e,idx)=>{
+      if((d+idx)%11===0)return;
+      const late=(d*3+idx*7)%9===0;
+      const inM=mins(e.shiftStart)+(late?24+((d+idx)%18):-12+((d*5+idx*3)%16));
+      const outM=mins(e.shiftEnd)+((d+idx*2)%25);
+      const dist=18+((d*17+idx*29)%90);
+      att.push({id:aid++,employeeId:e.id,type:"masuk",status:late?"terlambat":"diterima",dateKey:dk,time:lab(inM),projectId:e.projectId,distanceM:dist,face:95+((d+idx)%45)/10});
+      att.push({id:aid++,employeeId:e.id,type:"pulang",status:"diterima",dateKey:dk,time:lab(outM),projectId:e.projectId,distanceM:dist+6,face:95+((d*2+idx)%45)/10});
+    });
+  }
+  const tk=todayKey();
+  [[5,"07:45","diterima",42],[1,"07:52","diterima",68],[6,"07:58","diterima",25],[3,"08:24","terlambat",91],[2,"07:31","ditolak_fake_gps",34]].forEach(([eid,time,status,dist])=>{
+    const e=employees.find(x=>x.id===eid);
+    att.push({id:aid++,employeeId:eid,type:"masuk",status,dateKey:tk,time,projectId:e.projectId,distanceM:dist,face:96.8});
+  });
+  const off=n=>{const d=new Date(today);d.setDate(d.getDate()-n);return dateKey(d)};
+  return {projects,employees,attendance:att,nextAtt:aid,nextEmp:7,nextProj:4,
+    cash:[{id:1,employeeId:2,kind:"kasbon",amountIdr:300000,note:"Kasbon keperluan keluarga (contoh demo)",dateKey:off(3)},
+          {id:2,employeeId:4,kind:"kasbon",amountIdr:150000,note:"Kasbon transport (contoh demo)",dateKey:off(2)},
+          {id:3,employeeId:1,kind:"potongan",amountIdr:50000,note:"Potongan iuran (contoh demo)",dateKey:off(1)}],
+    nextCash:4,
+    overtime:[{id:1,employeeId:2,minutes:120,dateKey:off(1),note:"Lembur pasang unit tambahan — disetujui (contoh demo)"}],
+    payments:[],settings:{monthWorkdays:25,overtimeMultiplier:1.5,halfDayNetMin:240,breakMin:60}};
+}
+let S;
+try{S=JSON.parse(localStorage.getItem(LS_KEY))||seed()}catch(e){S=seed()}
+function save(){try{localStorage.setItem(LS_KEY,JSON.stringify(S))}catch(e){}}
+save();
+const emp=id=>S.employees.find(e=>e.id===id);
+const proj=id=>S.projects.find(p=>p.id===id);
+const period=()=>todayKey().slice(0,7);
+
+/* ---------- Hitung gaji (aturan sama prototipe HadirKu) ---------- */
+const dailyWage=e=>e.wageType==="bulanan"?e.wageIdr/S.settings.monthWorkdays:e.wageIdr;
+const tmin=s=>{const[a,b]=s.split(":").map(Number);return a*60+b};
+function payroll(per){
+  return S.employees.map(e=>{
+    const evs=S.attendance.filter(a=>a.employeeId===e.id&&a.dateKey.startsWith(per)&&(a.status==="diterima"||a.status==="terlambat"))
+      .sort((x,y)=>x.dateKey.localeCompare(y.dateKey)||x.time.localeCompare(y.time)||x.id-y.id);
+    const byDate={};evs.forEach(a=>{(byDate[a.dateKey]=byDate[a.dateKey]||[]).push(a)});
+    const days=[];
+    for(const dk of Object.keys(byDate).sort()){
+      const segs=[];let open=null;
+      const close=end=>{if(open&&end>open.start)segs.push({projectId:open.projectId,minutes:end-open.start});open=null};
+      for(const a of byDate[dk]){
+        if(a.type==="masuk"||a.type==="pindah"){close(tmin(a.time));open={projectId:a.projectId,start:tmin(a.time)}}
+        else close(tmin(a.time));
+      }
+      if(open&&dk===todayKey())close(tmin(timeLabel(witaNow())));
+      const gross=segs.reduce((t,x)=>t+x.minutes,0);if(gross<=0)continue;
+      const net=Math.max(0,gross-(gross>300?S.settings.breakMin:0));
+      const factor=net>=S.settings.halfDayNetMin?1:0.5;
+      const pay=factor*dailyWage(e);const byProj={};
+      segs.forEach(sg=>{byProj[sg.projectId]=(byProj[sg.projectId]||0)+pay*sg.minutes/gross});
+      days.push({dateKey:dk,grossMin:gross,netMin:net,factor,pay,byProj});
+    }
+    const otMin=S.overtime.filter(o=>o.employeeId===e.id&&o.dateKey.startsWith(per)).reduce((t,o)=>t+o.minutes,0);
+    const otPay=(otMin/60)*(dailyWage(e)/8)*S.settings.overtimeMultiplier;
+    const cash=S.cash.filter(c=>c.employeeId===e.id&&c.dateKey.startsWith(per));
+    const kasbon=cash.filter(c=>c.kind==="kasbon").reduce((t,c)=>t+c.amountIdr,0);
+    const potongan=cash.filter(c=>c.kind==="potongan").reduce((t,c)=>t+c.amountIdr,0);
+    const grossPay=days.reduce((t,d)=>t+d.pay,0);const byProj={};
+    days.forEach(d=>Object.entries(d.byProj).forEach(([k,v])=>byProj[k]=(byProj[k]||0)+v));
+    if(otPay>0)byProj[e.projectId]=(byProj[e.projectId]||0)+otPay;
+    const payment=S.payments.find(p=>p.employeeId===e.id&&p.period===per);
+    return {employee:e,days,fullDays:days.filter(d=>d.factor===1).length,halfDays:days.filter(d=>d.factor===0.5).length,
+      netMin:days.reduce((t,d)=>t+d.netMin,0),grossPay,otMin,otPay,kasbon,potongan,
+      netPay:grossPay+otPay-kasbon-potongan,byProj,paid:!!payment,paidLabel:payment?payment.label:""};
+  });
+}
+function projectCosts(per){
+  const rows=payroll(per);
+  return S.projects.map(p=>{
+    const cost=rows.reduce((t,r)=>t+(r.byProj[p.id]||0),0);
+    const last={};
+    S.attendance.filter(a=>a.dateKey===todayKey()&&(a.status==="diterima"||a.status==="terlambat"))
+      .sort((a,b)=>a.id-b.id).forEach(a=>last[a.employeeId]=a);
+    const people=Object.values(last).filter(a=>a.type!=="pulang"&&a.projectId===p.id).length;
+    return {p,cost,people,pct:p.budgetIdr>0?Math.min(100,cost/p.budgetIdr*100):0};
+  });
+}
+function slipText(r,per){
+  const alloc=Object.entries(r.byProj).map(([id,v])=>"- "+(proj(+id)?.name||"-")+": "+rp(v)).join("\n");
+  return ["SLIP GAJI HADIRKU (Sample/Demo)","Nama: "+r.employee.name+" ("+r.employee.position+")","Periode: "+per,
+    "Hari kerja: "+r.fullDays+" hari penuh + "+r.halfDays+" setengah hari",
+    "Jam bersih: "+(r.netMin/60).toFixed(1).replace(".",",")+" jam (istirahat "+S.settings.breakMin+" menit bila kerja > 5 jam)",
+    "Upah pokok: "+rp(r.grossPay),
+    "Lembur disetujui: "+(r.otMin/60).toFixed(1).replace(".",",")+" jam = "+rp(r.otPay),
+    "Kasbon: -"+rp(r.kasbon),"Potongan: -"+rp(r.potongan),"TOTAL DITERIMA: "+rp(r.netPay),
+    alloc?"Alokasi biaya project:\n"+alloc:"",
+    r.paid?"Status: TERBAYAR "+r.paidLabel+" (terkunci)":"Status: belum dibayar"].filter(Boolean).join("\n");
+}
+function download(content,type,name){const u=URL.createObjectURL(new Blob([content],{type}));const a=document.createElement("a");a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),4000)}
+function exportExcel(title,headers,rows,name){
+  const html='<html xmlns:x="urn:schemas-microsoft-com:office:excel"><head><meta charset="utf-8"></head><body><h3>'+esc(title)+'</h3><table border="1"><tr>'+headers.map(h=>"<th>"+esc(h)+"</th>").join("")+"</tr>"+rows.map(r=>"<tr>"+r.map(c=>"<td>"+esc(c)+"</td>").join("")+"</tr>").join("")+"</table></body></html>";
+  download(html,"application/vnd.ms-excel;charset=utf-8",name);toast("File Excel diunduh: "+name);
+}
+
+/* ---------- Navigasi ---------- */
+const NAV=[
+ {id:"dashboard",icon:"▦",label:"Dashboard",sub:"Kehadiran hari ini + biaya tenaga per project vs anggaran"},
+ {id:"absen",icon:"◎",label:"Absen Demo",sub:"Simulasi masuk / pindah project / pulang — wajah & GPS berlabel demo"},
+ {id:"project",icon:"⌖",label:"Project",sub:"Master project: koordinat, radius absen, anggaran upah"},
+ {id:"pekerja",icon:"👥",label:"Pekerja",sub:"Posisi tukang/helper/mandor/staff + upah harian/bulanan"},
+ {id:"gaji",icon:"💰",label:"Gaji & Kasbon",sub:"Hitung upah otomatis, kasbon, kunci terbayar, slip gaji WhatsApp"},
+ {id:"rekap",icon:"🗓",label:"Rekap",sub:"Riwayat absensi + ekspor Excel / cetak PDF"},
+ {id:"paket",icon:"🏷",label:"Paket & Harga",sub:"Paket dasar HadirKu + bundel project & payroll"}];
+let view="dashboard";
+function renderNav(){
+  document.getElementById("sideNav").innerHTML=NAV.map(n=>`<button class="navbtn ${view===n.id?"active":""}" data-nav="${n.id}"><span>${n.icon}</span>${n.label}</button>`).join("");
+  document.getElementById("bottomNav").innerHTML=NAV.map(n=>`<button class="${view===n.id?"active":""}" data-nav="${n.id}"><span class="ic">${n.icon}</span>${n.label.split(" ")[0]}</button>`).join("");
+  document.querySelectorAll("[data-nav]").forEach(b=>b.onclick=()=>{view=b.dataset.nav;render()});
+}
+const statusPill=s=>({diterima:'<span class="pill p-green">Diterima</span>',terlambat:'<span class="pill p-amber">Terlambat</span>',ditolak_fake_gps:'<span class="pill p-red">Fake GPS ditolak</span>',ditolak_luar_radius:'<span class="pill p-red">Luar radius ditolak</span>'}[s]||s);
+const typeLabel=t=>({masuk:"Absen Masuk",pulang:"Absen Pulang",pindah:"Pindah Project"}[t]||t);
+function avatar(e,size){return `<div class="avatar" style="background:${avColor(e.name)};width:${size||42}px;height:${size||42}px;font-size:${(size||42)*0.36}px">${initials(e.name)}</div>`}
+
+/* ---------- Views ---------- */
+function vDashboard(){
+  const tk=todayKey(),today=S.attendance.filter(a=>a.dateKey===tk);
+  const hadir=new Set(today.filter(a=>a.type==="masuk"&&(a.status==="diterima"||a.status==="terlambat")).map(a=>a.employeeId));
+  const terlambat=today.filter(a=>a.type==="masuk"&&a.status==="terlambat").length;
+  const ditolak=today.filter(a=>a.status.startsWith("ditolak")).length;
+  const costs=projectCosts(period());
+  const feed=[...S.attendance].sort((a,b)=>b.id-a.id).slice(0,8);
+  return `
+  <div class="grid g4">
+    <div class="card kpi"><div class="t">Hadir hari ini</div><div class="n">${hadir.size}<span class="muted" style="font-size:17px"> / ${S.employees.length}</span></div><div class="small muted">pekerja tercatat masuk</div></div>
+    <div class="card kpi"><div class="t">Terlambat</div><div class="n" style="color:var(--amber)">${terlambat}</div><div class="small muted">masuk lewat jam shift</div></div>
+    <div class="card kpi"><div class="t">Belum absen</div><div class="n">${S.employees.length-hadir.size}</div><div class="small muted">belum tercatat hari ini</div></div>
+    <div class="card kpi"><div class="t">Ditolak</div><div class="n" style="color:var(--red)">${ditolak}</div><div class="small muted">fake GPS / luar radius</div></div>
+  </div>
+  <div class="card" style="margin-top:15px">
+    <div class="spread"><div><h3 class="sec">Biaya Tenaga per Project — ${period()}</h3><div class="small muted">Upah dialokasikan menurut jam di tiap project (termasuk pindah project) + lembur disetujui. Bandingkan dengan anggaran upah project.</div></div><span class="badge">MODUL PROJECT + PAYROLL</span></div>
+    <div class="grid g3" style="margin-top:14px">${costs.map(({p,cost,people,pct})=>`
+      <div style="border:1px solid var(--line);border-radius:14px;padding:15px">
+        <div class="spread"><b>${esc(p.name)}</b><span class="pill p-blue">${people} orang hari ini</span></div>
+        <div class="small muted">${esc(p.address)} · radius ${p.radiusM} m</div>
+        <div style="font-size:22px;font-weight:900;margin-top:9px">${rp(cost)}</div>
+        <div class="small muted">dari anggaran ${rp(p.budgetIdr)} · sisa ${rp(Math.max(0,p.budgetIdr-cost))}</div>
+        <div class="bar" style="margin-top:9px"><i style="width:${pct}%"></i></div>
+        <div class="small muted right" style="margin-top:4px">${pct.toFixed(1).replace(".",",")}% anggaran terpakai</div>
+      </div>`).join("")}</div>
+  </div>
+  <div class="grid g2" style="margin-top:15px">
+    <div class="card"><h3 class="sec">Aktivitas Absensi Terakhir</h3><div class="feed">
+      ${feed.map(a=>{const e=emp(a.employeeId);return `<div class="item">${avatar(e,38)}<div style="flex:1"><b>${esc(e.name)}</b> <span class="muted small">· ${esc(e.position)}</span><br><span class="small">${typeLabel(a.type)} · ${esc(proj(a.projectId)?.name||"-")} · ${fmtDate(a.dateKey)} ${a.time} · jarak ${a.distanceM} m</span></div>${statusPill(a.status)}</div>`}).join("")}
+    </div></div>
+    <div class="card"><h3 class="sec">Cara Tes Cepat</h3>
+      <ol style="margin:8px 0 0 19px;display:grid;gap:8px" class="small">
+        <li>Buka <b>Absen Demo</b>, pilih pekerja yang belum absen (mis. Putu), simulasi jam <b>8 jam lalu</b>, absen <b>Masuk</b>.</li>
+        <li>Ganti project tujuan, simulasi <b>4 jam lalu</b>, tekan <b>Pindah Project</b>.</li>
+        <li>Simulasi <b>sekarang</b>, absen <b>Pulang</b> — upah hari itu terbagi menurut jam.</li>
+        <li>Lihat <b>Dashboard</b> biaya project berubah, lalu <b>Gaji & Kasbon</b> untuk slip gajinya.</li>
+      </ol>
+      <div class="note amber" style="margin-top:13px">Scan wajah asli & anti fake GPS adalah fitur aplikasi Android. Di web tes ini keduanya <b>simulasi berlabel demo</b> supaya alurnya bisa dicoba dari HP.</div>
+      <button class="btn ghost small noprint" id="resetDemo" style="margin-top:13px">Reset data demo</button>
+    </div>
+  </div>`;
+}
+
+let absenState={employeeId:4,projectId:3,type:"masuk",face:true,fakeGps:false,distance:48,timeMode:"now"};
+function openSegment(employeeId){
+  const evs=S.attendance.filter(a=>a.employeeId===employeeId&&a.dateKey===todayKey()&&(a.status==="diterima"||a.status==="terlambat")).sort((a,b)=>a.id-b.id);
+  let open=null;for(const a of evs){open=a.type==="pulang"?null:a}
+  return open;
+}
+function vAbsen(){
+  const e=emp(absenState.employeeId),p=proj(absenState.projectId),open=openSegment(e.id);
+  return `<div class="grid g2">
+  <div class="card">
+    <div class="spread"><h3 class="sec">Absen Demo (Simulasi)</h3><span class="badge">SIMULASI DEMO</span></div>
+    <p class="small muted" style="margin:6px 0 14px">Wajah, GPS, dan jam di sini disimulasikan untuk tes alur. Di aplikasi Android, wajah dipindai kamera dan lokasi dibaca GPS asli dengan penolakan fake GPS.</p>
+    <div class="formgrid">
+      <div><label class="lab">Pekerja</label><select id="abEmp">${S.employees.map(x=>`<option value="${x.id}" ${x.id===e.id?"selected":""}>${esc(x.name)} — ${esc(x.position)}</option>`).join("")}</select></div>
+      <div><label class="lab">Project tujuan</label><select id="abProj">${S.projects.map(x=>`<option value="${x.id}" ${x.id===p.id?"selected":""}>${esc(x.name)} (radius ${x.radiusM} m)</option>`).join("")}</select></div>
+      <div class="full"><label class="lab">Jenis absen</label><div class="seg" id="abType">
+        ${[["masuk","Masuk"],["pindah","Pindah Project"],["pulang","Pulang"]].map(([v,l])=>`<button type="button" data-t="${v}" class="${absenState.type===v?"on":""}">${l}</button>`).join("")}</div></div>
+      <div class="full"><label class="lab">Simulasi jam absen (demo)</label><div class="seg" id="abTime">
+        ${[["now","Sekarang"],["-4","4 jam lalu"],["-8","8 jam lalu"]].map(([v,l])=>`<button type="button" data-t="${v}" class="${absenState.timeMode===v?"on":""}">${l}</button>`).join("")}</div>
+        <div class="small muted" style="margin-top:5px">Untuk mendemokan masuk → pindah → pulang tanpa menunggu berjam-jam.</div></div>
+      <div><label class="lab">Jarak dari titik project (meter)</label><input type="number" id="abDist" min="0" max="99999" value="${absenState.distance}"></div>
+      <div><label class="lab">Status pekerja hari ini</label><div style="padding:10px 0">${open?`<span class="pill p-green">Sedang kerja</span> <span class="small">di ${esc(proj(open.projectId)?.name||"-")} sejak ${open.time}</span>`:`<span class="pill p-grey">Belum masuk / sudah pulang</span>`}</div></div>
+    </div>
+    <div class="switchrow"><div><b>Simulasi scan wajah cocok</b><div class="small muted">Konsep demo — versi APK memindai wajah asli.</div></div><button type="button" class="switch ${absenState.face?"on":""}" id="swFace" aria-label="Simulasi wajah"></button></div>
+    <div class="switchrow"><div><b>Simulasi fake GPS terdeteksi</b><div class="small muted">Nyalakan untuk melihat penolakan anti fake GPS.</div></div><button type="button" class="switch danger ${absenState.fakeGps?"on":""}" id="swFake" aria-label="Simulasi fake GPS"></button></div>
+    <button class="btn" id="abSubmit" style="width:100%;padding:14px;margin-top:15px">${typeLabel(absenState.type)} — ${esc(e.name)}</button>
+    <div id="abResult" style="margin-top:13px"></div>
+  </div>
+  <div class="card"><h3 class="sec">Absensi Hari Ini</h3><div class="feed">
+    ${S.attendance.filter(a=>a.dateKey===todayKey()).sort((a,b)=>b.id-a.id).map(a=>{const x=emp(a.employeeId);return `<div class="item">${avatar(x,38)}<div style="flex:1"><b>${esc(x.name)}</b><br><span class="small">${typeLabel(a.type)} · ${esc(proj(a.projectId)?.name||"-")} · ${a.time} · jarak ${a.distanceM} m</span></div>${statusPill(a.status)}</div>`}).join("")||'<p class="muted small">Belum ada absensi hari ini.</p>'}
+  </div></div></div>`;
+}
+function bindAbsen(){
+  const rerender=()=>{document.getElementById("view").innerHTML=vAbsen();bindAbsen()};
+  document.getElementById("abEmp").onchange=e=>{absenState.employeeId=+e.target.value;const x=emp(absenState.employeeId);absenState.projectId=x.projectId;rerender()};
+  document.getElementById("abProj").onchange=e=>{absenState.projectId=+e.target.value};
+  document.querySelectorAll("#abType button").forEach(b=>b.onclick=()=>{absenState.type=b.dataset.t;rerender()});
+  document.querySelectorAll("#abTime button").forEach(b=>b.onclick=()=>{absenState.timeMode=b.dataset.t;rerender()});
+  document.getElementById("swFace").onclick=()=>{absenState.face=!absenState.face;rerender()};
+  document.getElementById("swFake").onclick=()=>{absenState.fakeGps=!absenState.fakeGps;rerender()};
+  document.getElementById("abSubmit").onclick=()=>{
+    const e=emp(absenState.employeeId),p=proj(absenState.projectId);
+    const dist=Math.max(0,+document.getElementById("abDist").value||0);absenState.distance=dist;
+    const when=witaNow();if(absenState.timeMode!=="now")when.setHours(when.getHours()+ +absenState.timeMode);
+    const time=timeLabel(when),open=openSegment(e.id);
+    const result=document.getElementById("abResult");
+    const fail=msg=>{result.innerHTML=`<div class="err">${msg}</div>`};
+    if(!absenState.face)return fail("Wajah tidak cocok (simulasi) — absen tidak dicatat. Di APK, pekerja memindai ulang wajahnya.");
+    if(absenState.type==="masuk"&&open)return fail(esc(e.name)+" sudah tercatat masuk hari ini di "+esc(proj(open.projectId)?.name||"-")+". Gunakan Pindah Project atau Pulang.");
+    if(absenState.type!=="masuk"&&!open)return fail(esc(e.name)+" belum tercatat masuk hari ini. Absen Masuk dulu.");
+    if(absenState.type==="pindah"&&open.projectId===p.id)return fail("Project tujuan sama dengan project sekarang. Pilih project lain untuk pindah.");
+    let status="diterima";
+    if(absenState.fakeGps)status="ditolak_fake_gps";
+    else if(dist>p.radiusM)status="ditolak_luar_radius";
+    else if(absenState.type==="masuk"&&tmin(time)>tmin(e.shiftStart)+5)status="terlambat";
+    S.attendance.push({id:S.nextAtt++,employeeId:e.id,type:absenState.type,status,dateKey:todayKey(),time,projectId:p.id,distanceM:dist,face:96.8});
+    save();
+    const ok=status==="diterima"||status==="terlambat";
+    toast(ok?typeLabel(absenState.type)+" tercatat untuk "+e.name:"Absen ditolak & tercatat: "+(status==="ditolak_fake_gps"?"fake GPS":"luar radius"));
+    rerender();
+    document.getElementById("abResult").innerHTML=ok
+      ?`<div class="note"><b>${typeLabel(absenState.type)} diterima</b> — ${esc(e.name)} di ${esc(p.name)} jam ${time}, jarak ${dist} m dari titik (radius ${p.radiusM} m), wajah cocok (simulasi demo).</div>`
+      :`<div class="err"><b>Absen ditolak & tercatat</b> — ${status==="ditolak_fake_gps"?"fake GPS terdeteksi (simulasi)":"jarak "+dist+" m di luar radius "+p.radiusM+" m"} di ${esc(p.name)} jam ${time}.</div>`;
+  };
+}
+
+function vProject(){
+  const costs=projectCosts(period());
+  return `<div class="grid g2">
+  <div class="card"><h3 class="sec">Master Project & Lokasi</h3><p class="small muted" style="margin-bottom:12px">Tiap project punya koordinat, radius absen, dan anggaran upah. Pekerja bisa pindah project di tengah hari; biaya tenaga dialokasikan menurut jam.</p>
+  <div class="tblwrap"><table><thead><tr><th>Project</th><th>Radius</th><th>Anggaran upah</th><th>Biaya ${period()}</th><th></th></tr></thead><tbody>
+  ${costs.map(({p,cost})=>`<tr><td><b>${esc(p.name)}</b><br><span class="small muted">${esc(p.address)}<br>${p.lat}, ${p.lng}</span></td><td>${p.radiusM} m</td><td>${rp(p.budgetIdr)}</td><td>${rp(cost)}</td><td><button class="btn ghost small" data-editproj="${p.id}">Ubah</button></td></tr>`).join("")}
+  </tbody></table></div></div>
+  <div class="card"><h3 class="sec" id="projFormTitle">Tambah Project</h3>
+  <form id="projForm" class="formgrid" style="margin-top:12px">
+    <input type="hidden" id="pfId">
+    <div class="full"><label class="lab">Nama project</label><input type="text" id="pfName" required placeholder="cth. Hotel Sanur"></div>
+    <div class="full"><label class="lab">Alamat</label><input type="text" id="pfAddr" placeholder="cth. Sanur, Denpasar Selatan"></div>
+    <div><label class="lab">Latitude</label><input type="text" id="pfLat" placeholder="-8.68828"></div>
+    <div><label class="lab">Longitude</label><input type="text" id="pfLng" placeholder="115.26251"></div>
+    <div><label class="lab">Radius absen (m)</label><input type="number" id="pfRadius" min="20" max="5000" value="250"></div>
+    <div><label class="lab">Anggaran upah (Rp)</label><input type="number" id="pfBudget" min="0" step="500000" value="20000000"></div>
+    <div class="full row"><button class="btn" type="submit">Simpan Project</button><button class="btn ghost hidden" type="button" id="pfCancel">Batal ubah</button></div>
+  </form></div></div>`;
+}
+function bindProject(){
+  const form=document.getElementById("projForm");
+  document.querySelectorAll("[data-editproj]").forEach(b=>b.onclick=()=>{
+    const p=proj(+b.dataset.editproj);
+    document.getElementById("projFormTitle").textContent="Ubah Project — "+p.name;
+    pfId.value=p.id;pfName.value=p.name;pfAddr.value=p.address;pfLat.value=p.lat;pfLng.value=p.lng;pfRadius.value=p.radiusM;pfBudget.value=p.budgetIdr;
+    document.getElementById("pfCancel").classList.remove("hidden");window.scrollTo({top:0,behavior:"smooth"});
+  });
+  document.getElementById("pfCancel").onclick=()=>render();
+  form.onsubmit=e=>{e.preventDefault();
+    const data={name:pfName.value.trim(),address:pfAddr.value.trim()||"-",lat:parseFloat(pfLat.value)||0,lng:parseFloat(pfLng.value)||0,
+      radiusM:Math.min(5000,Math.max(20,+pfRadius.value||250)),budgetIdr:Math.max(0,+pfBudget.value||0)};
+    if(!data.name)return;
+    if(pfId.value)Object.assign(proj(+pfId.value),data);else S.projects.push({id:S.nextProj++,...data});
+    save();toast("Project tersimpan (data lokal demo)");render();
+  };
+}
+
+function vPekerja(){
+  return `<div class="grid g2">
+  <div class="card"><h3 class="sec">Pekerja & Upah</h3><p class="small muted" style="margin-bottom:12px">Posisi tukang/helper/mandor/staff dengan upah harian atau bulanan. Upah bulanan dibagi ${S.settings.monthWorkdays} hari kerja untuk hitung harian.</p>
+  <div class="tblwrap"><table><thead><tr><th>Pekerja</th><th>Project utama</th><th>Upah</th><th></th></tr></thead><tbody>
+  ${S.employees.map(e=>`<tr><td><div class="row">${avatar(e,36)}<div><b>${esc(e.name)}</b><br><span class="small muted">${esc(e.position)} · shift ${e.shiftStart}–${e.shiftEnd}</span></div></div></td>
+    <td class="small">${esc(proj(e.projectId)?.name||"-")}</td><td><b>${rp(e.wageIdr)}</b><span class="small muted">/${e.wageType==="harian"?"hari":"bulan"}</span></td>
+    <td><button class="btn ghost small" data-editemp="${e.id}">Ubah</button></td></tr>`).join("")}
+  </tbody></table></div></div>
+  <div class="card"><h3 class="sec" id="empFormTitle">Tambah Pekerja</h3>
+  <form id="empForm" class="formgrid" style="margin-top:12px">
+    <input type="hidden" id="efId">
+    <div class="full"><label class="lab">Nama</label><input type="text" id="efName" required placeholder="cth. Wayan Sudana"></div>
+    <div><label class="lab">Posisi</label><select id="efPos">${["Tukang","Helper","Mandor","Staff","Teknisi AC"].map(x=>`<option>${x}</option>`).join("")}</select></div>
+    <div><label class="lab">Project utama</label><select id="efProj">${S.projects.map(p=>`<option value="${p.id}">${esc(p.name)}</option>`).join("")}</select></div>
+    <div><label class="lab">Jenis upah</label><select id="efWageType"><option value="harian">Harian</option><option value="bulanan">Bulanan</option></select></div>
+    <div><label class="lab">Nominal upah (Rp)</label><input type="number" id="efWage" min="0" step="10000" value="180000"></div>
+    <div><label class="lab">Shift masuk</label><input type="time" id="efStart" value="08:00"></div>
+    <div><label class="lab">Shift pulang</label><input type="time" id="efEnd" value="17:00"></div>
+    <div class="full row"><button class="btn" type="submit">Simpan Pekerja</button><button class="btn ghost hidden" type="button" id="efCancel">Batal ubah</button></div>
+  </form></div></div>`;
+}
+function bindPekerja(){
+  document.querySelectorAll("[data-editemp]").forEach(b=>b.onclick=()=>{
+    const e=emp(+b.dataset.editemp);
+    document.getElementById("empFormTitle").textContent="Ubah Pekerja — "+e.name;
+    efId.value=e.id;efName.value=e.name;efPos.value=e.position;efProj.value=e.projectId;efWageType.value=e.wageType;efWage.value=e.wageIdr;efStart.value=e.shiftStart;efEnd.value=e.shiftEnd;
+    document.getElementById("efCancel").classList.remove("hidden");window.scrollTo({top:0,behavior:"smooth"});
+  });
+  document.getElementById("efCancel").onclick=()=>render();
+  document.getElementById("empForm").onsubmit=e=>{e.preventDefault();
+    const data={name:efName.value.trim(),position:efPos.value,projectId:+efProj.value,wageType:efWageType.value,
+      wageIdr:Math.max(0,+efWage.value||0),shiftStart:efStart.value||"08:00",shiftEnd:efEnd.value||"17:00"};
+    if(!data.name)return;
+    if(efId.value)Object.assign(emp(+efId.value),data);else S.employees.push({id:S.nextEmp++,...data});
+    save();toast("Pekerja tersimpan (data lokal demo)");render();
+  };
+}
+
+let gajiPeriod=period();
+function vGaji(){
+  const rows=payroll(gajiPeriod);
+  const total=rows.reduce((t,r)=>t+r.netPay,0);
+  return `
+  <div class="card"><div class="spread"><div><h3 class="sec">Gaji Periode ${gajiPeriod}</h3>
+  <div class="small muted">Jam bersih &lt; 4 jam = setengah hari · istirahat 1 jam bila kerja &gt; 5 jam · lembur hanya dibayar bila disetujui admin (1,5×) · upah bulanan ÷ ${S.settings.monthWorkdays} hari.</div></div>
+  <div class="row noprint"><input type="month" id="gajiMonth" value="${gajiPeriod}" style="width:auto">
+  <button class="btn green small" id="gajiExcel">Excel</button><button class="btn red small" id="gajiPdf">Cetak / PDF</button></div></div>
+  <div class="tblwrap" style="margin-top:12px"><table><thead><tr><th>Pekerja</th><th>Hari</th><th>Jam bersih</th><th>Pokok</th><th>Lembur</th><th>Kasbon</th><th>Potongan</th><th>Total diterima</th><th>Status</th><th></th></tr></thead><tbody>
+  ${rows.map(r=>`<tr><td><div class="row">${avatar(r.employee,34)}<div><b>${esc(r.employee.name)}</b><br><span class="small muted">${esc(r.employee.position)} · ${rp(r.employee.wageIdr)}/${r.employee.wageType}</span></div></div></td>
+    <td>${r.fullDays} penuh<br><span class="small muted">${r.halfDays} setengah</span></td><td>${(r.netMin/60).toFixed(1).replace(".",",")} jam</td>
+    <td>${rp(r.grossPay)}</td><td>${r.otPay?rp(r.otPay):"-"}</td><td>${r.kasbon?"-"+rp(r.kasbon):"-"}</td><td>${r.potongan?"-"+rp(r.potongan):"-"}</td>
+    <td><b>${rp(r.netPay)}</b></td><td>${r.paid?`<span class="pill p-green">Terbayar · terkunci</span>`:`<span class="pill p-amber">Belum dibayar</span>`}</td>
+    <td><div class="row" style="gap:6px"><button class="btn ghost small" data-slip="${r.employee.id}">Slip</button>
+    ${r.paid?"":`<button class="btn small" data-pay="${r.employee.id}">Tandai Terbayar</button>`}</div></td></tr>`).join("")}
+  </tbody><tfoot><tr><td colspan="7" class="right"><b>Total gaji periode ini</b></td><td><b>${rp(total)}</b></td><td colspan="2"></td></tr></tfoot></table></div></div>
+
+  <div class="grid g2" style="margin-top:15px">
+  <div class="card"><h3 class="sec">Catat Kasbon / Potongan</h3>
+  <form id="cashForm" class="formgrid" style="margin-top:12px">
+    <div><label class="lab">Pekerja</label><select id="cfEmp">${S.employees.map(e=>`<option value="${e.id}">${esc(e.name)}</option>`).join("")}</select></div>
+    <div><label class="lab">Jenis</label><select id="cfKind"><option value="kasbon">Kasbon</option><option value="potongan">Potongan</option></select></div>
+    <div><label class="lab">Nominal (Rp)</label><input type="number" id="cfAmount" min="1000" step="1000" value="100000"></div>
+    <div><label class="lab">Catatan</label><input type="text" id="cfNote" placeholder="cth. kasbon transport"></div>
+    <div class="full"><button class="btn" type="submit">Catat</button></div>
+  </form></div>
+  <div class="card"><h3 class="sec">Kasbon & Potongan Periode Ini</h3><div class="feed">
+    ${S.cash.filter(c=>c.dateKey.startsWith(gajiPeriod)).sort((a,b)=>b.id-a.id).map(c=>{const e=emp(c.employeeId);return `<div class="item">${avatar(e,36)}<div style="flex:1"><b>${esc(e.name)}</b> <span class="pill ${c.kind==="kasbon"?"p-amber":"p-grey"}">${c.kind}</span><br><span class="small muted">${fmtDate(c.dateKey)} · ${esc(c.note||"-")}</span></div><b>-${rp(c.amountIdr)}</b><button class="btn ghost small noprint" data-delcash="${c.id}">Hapus</button></div>`}).join("")||'<p class="muted small">Belum ada kasbon/potongan periode ini.</p>'}
+  </div></div></div>`;
+}
+function bindGaji(){
+  document.getElementById("gajiMonth").onchange=e=>{if(e.target.value){gajiPeriod=e.target.value;render()}};
+  const rows=payroll(gajiPeriod);
+  document.getElementById("gajiExcel").onclick=()=>exportExcel("Rekap Gaji HadirKu "+gajiPeriod+" - Sample/Demo",
+    ["Nama","Posisi","Upah","Hari Penuh","Setengah Hari","Jam Bersih","Upah Pokok","Lembur (jam)","Upah Lembur","Kasbon","Potongan","Total Diterima","Status"],
+    rows.map(r=>[r.employee.name,r.employee.position,r.employee.wageIdr+"/"+r.employee.wageType,r.fullDays,r.halfDays,+(r.netMin/60).toFixed(1),Math.round(r.grossPay),+(r.otMin/60).toFixed(1),Math.round(r.otPay),r.kasbon,r.potongan,Math.round(r.netPay),r.paid?"Terbayar (terkunci)":"Belum dibayar"]),
+    "rekap-gaji-"+gajiPeriod+".xls");
+  document.getElementById("gajiPdf").onclick=()=>window.print();
+  document.querySelectorAll("[data-slip]").forEach(b=>b.onclick=()=>{
+    const r=rows.find(x=>x.employee.id===+b.dataset.slip);const txt=slipText(r,gajiPeriod);
+    document.getElementById("modalRoot").innerHTML=`<div class="modal"><div class="box">
+      <div class="spread"><h3 class="sec">Slip Gaji — ${esc(r.employee.name)}</h3><button class="btn ghost small" id="slipClose">Tutup</button></div>
+      <textarea readonly rows="13" style="margin-top:12px;font-family:monospace;font-size:12.5px">${esc(txt)}</textarea>
+      <div class="row" style="margin-top:12px"><button class="btn green" id="slipCopy">Salin untuk WhatsApp</button>
+      <a class="btn ghost" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(txt)}">Kirim via WhatsApp</a></div>
+    </div></div>`;
+    document.getElementById("slipClose").onclick=()=>document.getElementById("modalRoot").innerHTML="";
+    document.getElementById("slipCopy").onclick=async()=>{try{await navigator.clipboard.writeText(txt);toast("Slip gaji tersalin — tinggal tempel di WhatsApp")}catch(e){toast("Gagal menyalin otomatis, salin manual dari kotak teks")}};
+  });
+  document.querySelectorAll("[data-pay]").forEach(b=>b.onclick=()=>{
+    const e=emp(+b.dataset.pay);
+    if(S.payments.some(p=>p.employeeId===e.id&&p.period===gajiPeriod)){toast("Sudah terbayar — anti dobel bayar");return}
+    S.payments.push({employeeId:e.id,period:gajiPeriod,label:fmtDate(todayKey())});save();
+    toast("Gaji "+e.name+" ditandai terbayar & terkunci");render();
+  });
+  document.querySelectorAll("[data-delcash]").forEach(b=>b.onclick=()=>{S.cash=S.cash.filter(c=>c.id!==+b.dataset.delcash);save();render()});
+  document.getElementById("cashForm").onsubmit=e=>{e.preventDefault();
+    S.cash.push({id:S.nextCash++,employeeId:+cfEmp.value,kind:cfKind.value,amountIdr:Math.max(0,+cfAmount.value||0),note:cfNote.value.trim(),dateKey:todayKey()});
+    save();toast("Kasbon/potongan tercatat");render();
+  };
+}
+
+let rekapMonth=period();
+function vRekap(){
+  const rows=S.attendance.filter(a=>a.dateKey.startsWith(rekapMonth)).sort((a,b)=>b.dateKey.localeCompare(a.dateKey)||b.id-a.id);
+  return `<div class="card"><div class="spread"><div><h3 class="sec">Rekap Absensi ${rekapMonth}</h3><div class="small muted">${rows.length} catatan · termasuk percobaan ditolak (fake GPS / luar radius).</div></div>
+  <div class="row noprint"><input type="month" id="rekapMonthIn" value="${rekapMonth}" style="width:auto">
+  <button class="btn green small" id="rekapExcel">Excel</button><button class="btn red small" id="rekapPdf">Cetak / PDF</button></div></div>
+  <div class="tblwrap" style="margin-top:12px"><table><thead><tr><th>Tanggal</th><th>Jam</th><th>Pekerja</th><th>Jenis</th><th>Project</th><th>Jarak</th><th>Status</th></tr></thead><tbody>
+  ${rows.map(a=>{const e=emp(a.employeeId);return `<tr><td>${fmtDate(a.dateKey)}</td><td>${a.time}</td><td><b>${esc(e.name)}</b><br><span class="small muted">${esc(e.position)}</span></td><td>${typeLabel(a.type)}</td><td class="small">${esc(proj(a.projectId)?.name||"-")}</td><td>${a.distanceM} m</td><td>${statusPill(a.status)}</td></tr>`}).join("")||'<tr><td colspan="7" class="muted">Belum ada data bulan ini.</td></tr>'}
+  </tbody></table></div></div>`;
+}
+function bindRekap(){
+  document.getElementById("rekapMonthIn").onchange=e=>{if(e.target.value){rekapMonth=e.target.value;render()}};
+  document.getElementById("rekapExcel").onclick=()=>{
+    const rows=S.attendance.filter(a=>a.dateKey.startsWith(rekapMonth)).sort((a,b)=>a.dateKey.localeCompare(b.dateKey)||a.id-b.id);
+    exportExcel("Rekap Absensi HadirKu "+rekapMonth+" - Sample/Demo",["Tanggal","Jam","Nama","Posisi","Jenis","Project","Jarak (m)","Status"],
+      rows.map(a=>{const e=emp(a.employeeId);return [a.dateKey,a.time,e.name,e.position,typeLabel(a.type),proj(a.projectId)?.name||"-",a.distanceM,a.status]}),
+      "rekap-absensi-"+rekapMonth+".xls");
+  };
+  document.getElementById("rekapPdf").onclick=()=>window.print();
+}
+
+function vPaket(){
+  const dasar=["Aplikasi Android absensi scan wajah","GPS geofence multi-lokasi + anti fake GPS","Dashboard admin realtime: hadir, terlambat, belum absen","Tambah akun pekerja + titik koordinat","Pengajuan cuti/izin/sakit/lembur + persetujuan admin","Rekap harian/mingguan/bulanan + ekspor"];
+  const bundel=["Semua fitur Paket Dasar","Master project: koordinat, radius, anggaran upah per project","Posisi tukang/helper/mandor/staff + upah harian/bulanan","Pindah project di tengah hari, upah dibagi menurut jam","Hitung gaji otomatis: setengah hari, istirahat, lembur disetujui","Kasbon + potongan, kunci anti dobel bayar, slip gaji WhatsApp","Dashboard biaya tenaga per project vs anggaran","Ekspor rekap gaji Excel / PDF"];
+  return `<div class="grid g2">
+  <div class="card pricecard"><span class="badge">PAKET DASAR</span><h3 class="sec" style="margin-top:10px">HadirKu Absensi</h3>
+    <div class="price">Rp11.500.000</div><div class="small muted">sekali bayar · DP 50% · penawaran PEN-2026-12-002</div>
+    <ul>${dasar.map(x=>`<li>${x}</li>`).join("")}</ul></div>
+  <div class="card pricecard hot"><span class="badge" style="background:#dbeafe;color:#1d4ed8">BUNDEL PROJECT + PAYROLL</span><h3 class="sec" style="margin-top:10px">HadirKu + Modul Project & Payroll</h3>
+    <div class="price">Rp15–18 juta</div><div class="small muted">usulan bundel · sekali bayar · DP 50% · maintenance opsional</div>
+    <ul>${bundel.map(x=>`<li>${x}</li>`).join("")}</ul></div>
+  </div>
+  <div class="note" style="margin-top:15px">Halaman ini <b>Sample/Demo</b> untuk tes dari HP. Versi klien memakai backend bersama (data satu sumber untuk semua HP), akun asli per role dengan keamanan server, dan aplikasi Android untuk scan wajah + anti fake GPS. Data di halaman tes ini hanya tersimpan lokal di perangkat ini.</div>`;
+}
+
+const VIEWS={dashboard:[vDashboard,()=>{const b=document.getElementById("resetDemo");if(b)b.onclick=()=>{if(confirm("Reset semua data demo ke contoh awal?")){S=seed();save();toast("Data demo direset");render()}}}],
+  absen:[vAbsen,bindAbsen],project:[vProject,bindProject],pekerja:[vPekerja,bindPekerja],gaji:[vGaji,bindGaji],rekap:[vRekap,bindRekap],paket:[vPaket,()=>{}]};
+function render(){
+  renderNav();
+  const nav=NAV.find(n=>n.id===view);
+  document.getElementById("pageTitle").textContent=nav.label;
+  document.getElementById("pageSub").textContent=nav.sub;
+  document.getElementById("view").innerHTML=VIEWS[view][0]();
+  VIEWS[view][1]();
+  window.scrollTo(0,0);
+}
+function tick(){const d=witaNow();document.getElementById("clock").textContent=d.toLocaleDateString("id-ID",{weekday:"short",day:"numeric",month:"short"})+" · "+String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0")+":"+String(d.getSeconds()).padStart(2,"0")+" WITA"}
+setInterval(tick,1000);tick();
+
+/* ---------- Login demo admin ---------- */
+document.getElementById("fillDemo").onclick=()=>{username.value="admin";password.value="admin123";document.getElementById("loginErr").classList.add("hidden")};
+document.getElementById("loginForm").onsubmit=e=>{e.preventDefault();
+  if(username.value.trim().toLowerCase()==="admin"&&password.value==="admin123"){
+    document.getElementById("loginPage").style.display="none";
+    document.getElementById("app").style.display="block";
+    sessionStorage.setItem("hadirku-demo-login","admin");render();
+  }else document.getElementById("loginErr").classList.remove("hidden");
+};
+document.getElementById("logoutBtn").onclick=()=>{sessionStorage.removeItem("hadirku-demo-login");location.reload()};
+if(sessionStorage.getItem("hadirku-demo-login")==="admin"){
+  document.getElementById("loginPage").style.display="none";
+  document.getElementById("app").style.display="block";render();
+}
+</script>
+<script>
+/* HADIRKU-PWA-v1 — pasang sebagai web app + offline app shell */
+(function(){
+  "use strict";
+  var installBtn=document.getElementById("installBtn");
+  var installHelp=document.getElementById("installHelp");
+  var installDone=document.getElementById("installDone");
+  var deferredPrompt=null;
+  var standalone=window.matchMedia("(display-mode: standalone)").matches||window.navigator.standalone===true;
+  if(standalone&&installBtn){
+    installBtn.classList.add("hidden");
+    if(installDone)installDone.classList.remove("hidden");
+  }
+  window.addEventListener("beforeinstallprompt",function(e){
+    e.preventDefault();
+    deferredPrompt=e;
+    if(installBtn)installBtn.textContent="Pasang di HP sekarang";
+  });
+  window.addEventListener("appinstalled",function(){
+    deferredPrompt=null;
+    if(installBtn)installBtn.classList.add("hidden");
+    if(installHelp)installHelp.classList.add("hidden");
+    if(installDone)installDone.classList.remove("hidden");
+  });
+  if(installBtn)installBtn.addEventListener("click",function(){
+    if(deferredPrompt){
+      deferredPrompt.prompt();
+      deferredPrompt.userChoice.then(function(choice){
+        if(choice&&choice.outcome==="accepted"){
+          installBtn.classList.add("hidden");
+          if(installDone)installDone.classList.remove("hidden");
+        }else if(installHelp){
+          installHelp.classList.remove("hidden");
+        }
+        deferredPrompt=null;
+      }).catch(function(){ if(installHelp)installHelp.classList.remove("hidden"); });
+    }else if(installHelp){
+      installHelp.classList.toggle("hidden");
+    }
+  });
+  if("serviceWorker" in navigator&&(location.protocol==="https:"||location.hostname==="localhost"||location.hostname==="127.0.0.1")){
+    window.addEventListener("load",function(){
+      navigator.serviceWorker.register("sw.js").catch(function(){/* offline tidak tersedia, aplikasi tetap jalan online */});
+    });
+  }
+})();
+</script>
+</body>
+</html>
