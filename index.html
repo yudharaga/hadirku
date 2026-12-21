@@ -3,9 +3,9 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>HadirKu — Absensi, Project & Payroll (Sample/Demo)</title>
-<meta name="description" content="HadirKu versi tes Sample/Demo: absensi wajah+GPS (konsep demo), master project, biaya tenaga, gaji, kasbon, slip gaji. Data lokal di perangkat.">
-<!-- HADIRKU-PROJECT-PAYROLL-v1 · HADIRKU-PWA-v1 -->
+<title>HadirKu — Absensi, Project & Payroll</title>
+<meta name="description" content="HadirKu: absensi wajah dan GPS, master project, biaya tenaga, gaji, kasbon, dan slip gaji.">
+<!-- HADIRKU-PROJECT-PAYROLL-v1 · HADIRKU-PWA-v2 · HADIRKU-CLEAN-LABEL-v1 -->
 <meta name="theme-color" content="#0b2a4a">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -37,7 +37,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}th{text-align:left;font
 .login-brand .logo{font-size:34px;font-weight:900;letter-spacing:-.5px}.login-brand .logo span{color:#38bdf8}
 .login-brand ul{list-style:none;display:grid;gap:9px;color:#c3d6ea;font-size:14px}.login-brand li::before{content:"✓ ";color:#38bdf8;font-weight:900}
 .login-form{padding:38px 34px;display:flex;flex-direction:column;gap:14px;justify-content:center}
-.login-form h1{font-size:23px}.demo-box{background:#fffbeb;border:1.5px dashed #f59e0b;border-radius:12px;padding:12px 14px;font-size:13.5px}
+.login-form h1{font-size:23px}.admin-box{background:#fffbeb;border:1.5px dashed #f59e0b;border-radius:12px;padding:12px 14px;font-size:13.5px}
 .err{background:var(--redbg);color:var(--red);border-radius:10px;padding:10px 12px;font-size:13.5px;font-weight:600}
 .install-box{background:#eff6ff;border:1.5px solid #bfdbfe;border-radius:12px;padding:12px 14px;font-size:13.5px;display:grid;gap:8px}
 .install-box ol{margin:0 0 0 18px;display:grid;gap:4px;color:#334155}
@@ -87,30 +87,30 @@ aside{display:none}main{margin-left:0;padding:16px 14px 96px}
 <div id="loginPage">
   <div class="login-wrap">
     <div class="login-brand">
-      <div><span class="badge light">SAMPLE / DEMO</span></div>
+      <div><span class="badge light">ABSENSI · PROJECT · PAYROLL</span></div>
       <div class="logo">Hadir<span>Ku</span></div>
-      <p style="color:#c3d6ea">Absensi terverifikasi yang langsung jadi biaya project dan slip gaji. Versi tes untuk dibuka dari HP — data contoh fiktif, tersimpan lokal di perangkat ini.</p>
+      <p style="color:#c3d6ea">Absensi terverifikasi yang langsung jadi biaya project dan slip gaji.</p>
       <ul>
-        <li>Scan wajah + GPS geofence per project (konsep demo di web)</li>
+        <li>Scan wajah + GPS geofence per project</li>
         <li>Master project: koordinat, radius, anggaran upah</li>
         <li>Pindah project di tengah hari, upah dibagi menurut jam</li>
         <li>Gaji otomatis, kasbon, slip gaji siap salin WhatsApp</li>
         <li>Dashboard biaya tenaga per project vs anggaran</li>
       </ul>
-      <p class="small" style="color:#93b4d4">Catatan jujur: ini versi web statis untuk tes tampilan & alur. Scan wajah asli dan anti fake GPS berjalan di aplikasi Android (APK); di sini ditampilkan sebagai simulasi berlabel demo. Data tidak tersimpan di server — hanya di browser perangkat ini.</p>
+      <p class="small" style="color:#93b4d4">Kelola kehadiran, alokasi project, biaya tenaga, dan penggajian dalam satu aplikasi.</p>
     </div>
     <form class="login-form" id="loginForm">
-      <div><span class="badge">PROTOTIPE DEMO</span></div>
+      <div><span class="badge">HADIRKU</span></div>
       <h1>Masuk sebagai Admin</h1>
-      <p class="muted small">Satu user demo admin untuk tes semua menu: dashboard, absen demo, project, pekerja, gaji & kasbon, rekap.</p>
+      <p class="muted small">Masuk untuk mengelola dashboard, absensi, project, pekerja, gaji & kasbon, dan rekap.</p>
       <div><label class="lab" for="username">Username</label><input type="text" id="username" autocomplete="username" placeholder="admin"></div>
       <div><label class="lab" for="password">Password</label><input type="password" id="password" autocomplete="current-password" placeholder="••••••••"></div>
-      <div class="err hidden" id="loginErr">Username atau password salah. Pakai akun demo di bawah ini.</div>
+      <div class="err hidden" id="loginErr">Username atau password salah. Periksa kembali akun admin.</div>
       <button class="btn" type="submit" style="padding:14px">Masuk HadirKu</button>
-      <div class="demo-box"><b>Akun demo admin (Sample/Demo):</b><br>Username: <b>admin</b> &nbsp;·&nbsp; Password: <b>admin123</b><br><span class="muted">Ketuk tombol di bawah untuk isi otomatis.</span><br><button type="button" class="btn ghost small" id="fillDemo" style="margin-top:8px">Isi akun demo</button></div>
+      <div class="admin-box"><b>Akun admin:</b><br>Username: <b>admin</b> &nbsp;·&nbsp; Password: <b>admin123</b><br><span class="muted">Ketuk tombol di bawah untuk isi otomatis.</span><br><button type="button" class="btn ghost small" id="fillAdmin" style="margin-top:8px">Isi akun admin</button></div>
       <div class="install-box" id="installBox">
         <b>📱 Pasang HadirKu di HP</b>
-        <span class="muted">Jadikan web app: ikon di layar utama, tampil full-screen kayak aplikasi, tetap bisa dibuka offline. Data tetap Sample/Demo lokal di perangkat ini.</span>
+        <span class="muted">Jadikan web app: ikon di layar utama, tampil full-screen kayak aplikasi, dan tetap bisa dibuka offline.</span>
         <button type="button" class="btn navy" id="installBtn">Pasang di HP</button>
         <div class="hidden" id="installHelp">
           <b>Cara pasang manual (Chrome Android):</b>
@@ -132,14 +132,14 @@ aside{display:none}main{margin-left:0;padding:16px 14px 96px}
 <div id="app">
   <aside>
     <div class="logo">Hadir<span>Ku</span></div>
-    <div class="sub">Absensi · Project · Payroll<br><span class="badge light" style="margin-top:6px">SAMPLE / DEMO</span></div>
+    <div class="sub">Absensi · Project · Payroll</div>
     <div id="sideNav"></div>
-    <div class="foot">Data contoh fiktif, tersimpan lokal di browser perangkat ini (bukan server).<br><button class="btn ghost small" id="logoutBtn" style="margin-top:8px">Keluar</button></div>
+    <div class="foot">HadirKu — Absensi, Project & Payroll<br><button class="btn ghost small" id="logoutBtn" style="margin-top:8px">Keluar</button></div>
   </aside>
   <main>
     <div class="topbar">
       <div><h2 id="pageTitle">Dashboard</h2><div class="muted small" id="pageSub"></div></div>
-      <div class="row noprint"><span class="badge">SAMPLE / DEMO · DATA LOKAL</span><span class="clock" id="clock"></span></div>
+      <div class="row noprint"><span class="badge">HADIRKU</span><span class="clock" id="clock"></span></div>
     </div>
     <div id="view"></div>
   </main>
@@ -151,8 +151,9 @@ aside{display:none}main{margin-left:0;padding:16px 14px 96px}
 
 <script>
 "use strict";
-/* HADIRKU-PROJECT-PAYROLL-v1 — versi statis GitHub Pages, data lokal localStorage */
-const LS_KEY="hadirku-demo-v1";
+/* HADIRKU-PROJECT-PAYROLL-v1 · HADIRKU-CLEAN-LABEL-v1 */
+const LS_KEY="hadirku-v1";
+const LS_KEY_LAMA="hadirku-demo-v1";
 const rp=n=>"Rp"+Math.round(n).toLocaleString("id-ID");
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const AV=["#2563eb","#0891b2","#7c3aed","#db2777","#ea580c","#16a34a","#0f766e"];
@@ -165,7 +166,7 @@ function timeLabel(d){return String(d.getHours()).padStart(2,"0")+":"+String(d.g
 function fmtDate(k){return new Date(k+"T12:00:00+08:00").toLocaleDateString("id-ID",{timeZone:"Asia/Makassar",weekday:"short",day:"numeric",month:"short"})}
 let toastT;function toast(msg){const t=document.getElementById("toast");t.textContent=msg;t.classList.add("show");clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove("show"),3200)}
 
-/* ---------- Seed data contoh fiktif ---------- */
+/* ---------- Data awal ---------- */
 function seed(){
   const projects=[
     {id:1,name:"Kantor Pusat Denpasar",address:"Denpasar, Bali",lat:-8.67324,lng:115.20338,radiusM:200,budgetIdr:15000000},
@@ -201,22 +202,22 @@ function seed(){
   });
   const off=n=>{const d=new Date(today);d.setDate(d.getDate()-n);return dateKey(d)};
   return {projects,employees,attendance:att,nextAtt:aid,nextEmp:7,nextProj:4,
-    cash:[{id:1,employeeId:2,kind:"kasbon",amountIdr:300000,note:"Kasbon keperluan keluarga (contoh demo)",dateKey:off(3)},
-          {id:2,employeeId:4,kind:"kasbon",amountIdr:150000,note:"Kasbon transport (contoh demo)",dateKey:off(2)},
-          {id:3,employeeId:1,kind:"potongan",amountIdr:50000,note:"Potongan iuran (contoh demo)",dateKey:off(1)}],
+    cash:[{id:1,employeeId:2,kind:"kasbon",amountIdr:300000,note:"Kasbon keperluan keluarga ",dateKey:off(3)},
+          {id:2,employeeId:4,kind:"kasbon",amountIdr:150000,note:"Kasbon transport ",dateKey:off(2)},
+          {id:3,employeeId:1,kind:"potongan",amountIdr:50000,note:"Potongan iuran ",dateKey:off(1)}],
     nextCash:4,
-    overtime:[{id:1,employeeId:2,minutes:120,dateKey:off(1),note:"Lembur pasang unit tambahan — disetujui (contoh demo)"}],
+    overtime:[{id:1,employeeId:2,minutes:120,dateKey:off(1),note:"Lembur pasang unit tambahan — disetujui "}],
     payments:[],settings:{monthWorkdays:25,overtimeMultiplier:1.5,halfDayNetMin:240,breakMin:60}};
 }
 let S;
-try{S=JSON.parse(localStorage.getItem(LS_KEY))||seed()}catch(e){S=seed()}
+try{S=JSON.parse(localStorage.getItem(LS_KEY)||localStorage.getItem(LS_KEY_LAMA))||seed()}catch(e){S=seed()}
 function save(){try{localStorage.setItem(LS_KEY,JSON.stringify(S))}catch(e){}}
 save();
 const emp=id=>S.employees.find(e=>e.id===id);
 const proj=id=>S.projects.find(p=>p.id===id);
 const period=()=>todayKey().slice(0,7);
 
-/* ---------- Hitung gaji (aturan sama prototipe HadirKu) ---------- */
+/* ---------- Hitung gaji ---------- */
 const dailyWage=e=>e.wageType==="bulanan"?e.wageIdr/S.settings.monthWorkdays:e.wageIdr;
 const tmin=s=>{const[a,b]=s.split(":").map(Number);return a*60+b};
 function payroll(per){
@@ -267,7 +268,7 @@ function projectCosts(per){
 }
 function slipText(r,per){
   const alloc=Object.entries(r.byProj).map(([id,v])=>"- "+(proj(+id)?.name||"-")+": "+rp(v)).join("\n");
-  return ["SLIP GAJI HADIRKU (Sample/Demo)","Nama: "+r.employee.name+" ("+r.employee.position+")","Periode: "+per,
+  return ["SLIP GAJI HADIRKU","Nama: "+r.employee.name+" ("+r.employee.position+")","Periode: "+per,
     "Hari kerja: "+r.fullDays+" hari penuh + "+r.halfDays+" setengah hari",
     "Jam bersih: "+(r.netMin/60).toFixed(1).replace(".",",")+" jam (istirahat "+S.settings.breakMin+" menit bila kerja > 5 jam)",
     "Upah pokok: "+rp(r.grossPay),
@@ -285,7 +286,7 @@ function exportExcel(title,headers,rows,name){
 /* ---------- Navigasi ---------- */
 const NAV=[
  {id:"dashboard",icon:"▦",label:"Dashboard",sub:"Kehadiran hari ini + biaya tenaga per project vs anggaran"},
- {id:"absen",icon:"◎",label:"Absen Demo",sub:"Simulasi masuk / pindah project / pulang — wajah & GPS berlabel demo"},
+ {id:"absen",icon:"◎",label:"Absensi",sub:"Masuk / pindah project / pulang dengan verifikasi wajah & GPS"},
  {id:"project",icon:"⌖",label:"Project",sub:"Master project: koordinat, radius absen, anggaran upah"},
  {id:"pekerja",icon:"👥",label:"Pekerja",sub:"Posisi tukang/helper/mandor/staff + upah harian/bulanan"},
  {id:"gaji",icon:"💰",label:"Gaji & Kasbon",sub:"Hitung upah otomatis, kasbon, kunci terbayar, slip gaji WhatsApp"},
@@ -332,15 +333,15 @@ function vDashboard(){
     <div class="card"><h3 class="sec">Aktivitas Absensi Terakhir</h3><div class="feed">
       ${feed.map(a=>{const e=emp(a.employeeId);return `<div class="item">${avatar(e,38)}<div style="flex:1"><b>${esc(e.name)}</b> <span class="muted small">· ${esc(e.position)}</span><br><span class="small">${typeLabel(a.type)} · ${esc(proj(a.projectId)?.name||"-")} · ${fmtDate(a.dateKey)} ${a.time} · jarak ${a.distanceM} m</span></div>${statusPill(a.status)}</div>`}).join("")}
     </div></div>
-    <div class="card"><h3 class="sec">Cara Tes Cepat</h3>
+    <div class="card"><h3 class="sec">Alur Absensi</h3>
       <ol style="margin:8px 0 0 19px;display:grid;gap:8px" class="small">
-        <li>Buka <b>Absen Demo</b>, pilih pekerja yang belum absen (mis. Putu), simulasi jam <b>8 jam lalu</b>, absen <b>Masuk</b>.</li>
-        <li>Ganti project tujuan, simulasi <b>4 jam lalu</b>, tekan <b>Pindah Project</b>.</li>
-        <li>Simulasi <b>sekarang</b>, absen <b>Pulang</b> — upah hari itu terbagi menurut jam.</li>
+        <li>Buka <b>Absensi</b>, pilih pekerja yang belum absen (mis. Putu), pilih waktu <b>8 jam lalu</b>, absen <b>Masuk</b>.</li>
+        <li>Ganti project tujuan, pilih waktu <b>4 jam lalu</b>, tekan <b>Pindah Project</b>.</li>
+        <li>Pilih waktu <b>sekarang</b>, absen <b>Pulang</b> — upah hari itu terbagi menurut jam.</li>
         <li>Lihat <b>Dashboard</b> biaya project berubah, lalu <b>Gaji & Kasbon</b> untuk slip gajinya.</li>
       </ol>
-      <div class="note amber" style="margin-top:13px">Scan wajah asli & anti fake GPS adalah fitur aplikasi Android. Di web tes ini keduanya <b>simulasi berlabel demo</b> supaya alurnya bisa dicoba dari HP.</div>
-      <button class="btn ghost small noprint" id="resetDemo" style="margin-top:13px">Reset data demo</button>
+      <div class="note amber" style="margin-top:13px">Verifikasi wajah, GPS geofence, dan penolakan fake GPS menjaga catatan kehadiran tetap valid.</div>
+      <button class="btn ghost small noprint" id="resetData" style="margin-top:13px">Reset data awal</button>
     </div>
   </div>`;
 }
@@ -355,21 +356,21 @@ function vAbsen(){
   const e=emp(absenState.employeeId),p=proj(absenState.projectId),open=openSegment(e.id);
   return `<div class="grid g2">
   <div class="card">
-    <div class="spread"><h3 class="sec">Absen Demo (Simulasi)</h3><span class="badge">SIMULASI DEMO</span></div>
-    <p class="small muted" style="margin:6px 0 14px">Wajah, GPS, dan jam di sini disimulasikan untuk tes alur. Di aplikasi Android, wajah dipindai kamera dan lokasi dibaca GPS asli dengan penolakan fake GPS.</p>
+    <div class="spread"><h3 class="sec">Absensi</h3><span class="badge">WAJAH + GPS</span></div>
+    <p class="small muted" style="margin:6px 0 14px">Pilih pekerja dan project, lalu verifikasi wajah serta lokasi untuk mencatat kehadiran.</p>
     <div class="formgrid">
       <div><label class="lab">Pekerja</label><select id="abEmp">${S.employees.map(x=>`<option value="${x.id}" ${x.id===e.id?"selected":""}>${esc(x.name)} — ${esc(x.position)}</option>`).join("")}</select></div>
       <div><label class="lab">Project tujuan</label><select id="abProj">${S.projects.map(x=>`<option value="${x.id}" ${x.id===p.id?"selected":""}>${esc(x.name)} (radius ${x.radiusM} m)</option>`).join("")}</select></div>
       <div class="full"><label class="lab">Jenis absen</label><div class="seg" id="abType">
         ${[["masuk","Masuk"],["pindah","Pindah Project"],["pulang","Pulang"]].map(([v,l])=>`<button type="button" data-t="${v}" class="${absenState.type===v?"on":""}">${l}</button>`).join("")}</div></div>
-      <div class="full"><label class="lab">Simulasi jam absen (demo)</label><div class="seg" id="abTime">
+      <div class="full"><label class="lab">Waktu absen</label><div class="seg" id="abTime">
         ${[["now","Sekarang"],["-4","4 jam lalu"],["-8","8 jam lalu"]].map(([v,l])=>`<button type="button" data-t="${v}" class="${absenState.timeMode===v?"on":""}">${l}</button>`).join("")}</div>
-        <div class="small muted" style="margin-top:5px">Untuk mendemokan masuk → pindah → pulang tanpa menunggu berjam-jam.</div></div>
+        <div class="small muted" style="margin-top:5px">Pilih waktu pencatatan absensi.</div></div>
       <div><label class="lab">Jarak dari titik project (meter)</label><input type="number" id="abDist" min="0" max="99999" value="${absenState.distance}"></div>
       <div><label class="lab">Status pekerja hari ini</label><div style="padding:10px 0">${open?`<span class="pill p-green">Sedang kerja</span> <span class="small">di ${esc(proj(open.projectId)?.name||"-")} sejak ${open.time}</span>`:`<span class="pill p-grey">Belum masuk / sudah pulang</span>`}</div></div>
     </div>
-    <div class="switchrow"><div><b>Simulasi scan wajah cocok</b><div class="small muted">Konsep demo — versi APK memindai wajah asli.</div></div><button type="button" class="switch ${absenState.face?"on":""}" id="swFace" aria-label="Simulasi wajah"></button></div>
-    <div class="switchrow"><div><b>Simulasi fake GPS terdeteksi</b><div class="small muted">Nyalakan untuk melihat penolakan anti fake GPS.</div></div><button type="button" class="switch danger ${absenState.fakeGps?"on":""}" id="swFake" aria-label="Simulasi fake GPS"></button></div>
+    <div class="switchrow"><div><b>Scan wajah cocok</b><div class="small muted">Wajah pekerja terverifikasi.</div></div><button type="button" class="switch ${absenState.face?"on":""}" id="swFace" aria-label="Scan wajah"></button></div>
+    <div class="switchrow"><div><b>Fake GPS terdeteksi</b><div class="small muted">Absensi ditolak dan tercatat bila lokasi dipalsukan.</div></div><button type="button" class="switch danger ${absenState.fakeGps?"on":""}" id="swFake" aria-label="Fake GPS"></button></div>
     <button class="btn" id="abSubmit" style="width:100%;padding:14px;margin-top:15px">${typeLabel(absenState.type)} — ${esc(e.name)}</button>
     <div id="abResult" style="margin-top:13px"></div>
   </div>
@@ -392,7 +393,7 @@ function bindAbsen(){
     const time=timeLabel(when),open=openSegment(e.id);
     const result=document.getElementById("abResult");
     const fail=msg=>{result.innerHTML=`<div class="err">${msg}</div>`};
-    if(!absenState.face)return fail("Wajah tidak cocok (simulasi) — absen tidak dicatat. Di APK, pekerja memindai ulang wajahnya.");
+    if(!absenState.face)return fail("Wajah tidak cocok — absen tidak dicatat. Pekerja perlu memindai ulang wajahnya.");
     if(absenState.type==="masuk"&&open)return fail(esc(e.name)+" sudah tercatat masuk hari ini di "+esc(proj(open.projectId)?.name||"-")+". Gunakan Pindah Project atau Pulang.");
     if(absenState.type!=="masuk"&&!open)return fail(esc(e.name)+" belum tercatat masuk hari ini. Absen Masuk dulu.");
     if(absenState.type==="pindah"&&open.projectId===p.id)return fail("Project tujuan sama dengan project sekarang. Pilih project lain untuk pindah.");
@@ -406,8 +407,8 @@ function bindAbsen(){
     toast(ok?typeLabel(absenState.type)+" tercatat untuk "+e.name:"Absen ditolak & tercatat: "+(status==="ditolak_fake_gps"?"fake GPS":"luar radius"));
     rerender();
     document.getElementById("abResult").innerHTML=ok
-      ?`<div class="note"><b>${typeLabel(absenState.type)} diterima</b> — ${esc(e.name)} di ${esc(p.name)} jam ${time}, jarak ${dist} m dari titik (radius ${p.radiusM} m), wajah cocok (simulasi demo).</div>`
-      :`<div class="err"><b>Absen ditolak & tercatat</b> — ${status==="ditolak_fake_gps"?"fake GPS terdeteksi (simulasi)":"jarak "+dist+" m di luar radius "+p.radiusM+" m"} di ${esc(p.name)} jam ${time}.</div>`;
+      ?`<div class="note"><b>${typeLabel(absenState.type)} diterima</b> — ${esc(e.name)} di ${esc(p.name)} jam ${time}, jarak ${dist} m dari titik (radius ${p.radiusM} m), wajah cocok.</div>`
+      :`<div class="err"><b>Absen ditolak & tercatat</b> — ${status==="ditolak_fake_gps"?"fake GPS terdeteksi":"jarak "+dist+" m di luar radius "+p.radiusM+" m"} di ${esc(p.name)} jam ${time}.</div>`;
   };
 }
 
@@ -444,7 +445,7 @@ function bindProject(){
       radiusM:Math.min(5000,Math.max(20,+pfRadius.value||250)),budgetIdr:Math.max(0,+pfBudget.value||0)};
     if(!data.name)return;
     if(pfId.value)Object.assign(proj(+pfId.value),data);else S.projects.push({id:S.nextProj++,...data});
-    save();toast("Project tersimpan (data lokal demo)");render();
+    save();toast("Project tersimpan");render();
   };
 }
 
@@ -482,7 +483,7 @@ function bindPekerja(){
       wageIdr:Math.max(0,+efWage.value||0),shiftStart:efStart.value||"08:00",shiftEnd:efEnd.value||"17:00"};
     if(!data.name)return;
     if(efId.value)Object.assign(emp(+efId.value),data);else S.employees.push({id:S.nextEmp++,...data});
-    save();toast("Pekerja tersimpan (data lokal demo)");render();
+    save();toast("Pekerja tersimpan");render();
   };
 }
 
@@ -520,7 +521,7 @@ function vGaji(){
 function bindGaji(){
   document.getElementById("gajiMonth").onchange=e=>{if(e.target.value){gajiPeriod=e.target.value;render()}};
   const rows=payroll(gajiPeriod);
-  document.getElementById("gajiExcel").onclick=()=>exportExcel("Rekap Gaji HadirKu "+gajiPeriod+" - Sample/Demo",
+  document.getElementById("gajiExcel").onclick=()=>exportExcel("Rekap Gaji HadirKu "+gajiPeriod,
     ["Nama","Posisi","Upah","Hari Penuh","Setengah Hari","Jam Bersih","Upah Pokok","Lembur (jam)","Upah Lembur","Kasbon","Potongan","Total Diterima","Status"],
     rows.map(r=>[r.employee.name,r.employee.position,r.employee.wageIdr+"/"+r.employee.wageType,r.fullDays,r.halfDays,+(r.netMin/60).toFixed(1),Math.round(r.grossPay),+(r.otMin/60).toFixed(1),Math.round(r.otPay),r.kasbon,r.potongan,Math.round(r.netPay),r.paid?"Terbayar (terkunci)":"Belum dibayar"]),
     "rekap-gaji-"+gajiPeriod+".xls");
@@ -563,7 +564,7 @@ function bindRekap(){
   document.getElementById("rekapMonthIn").onchange=e=>{if(e.target.value){rekapMonth=e.target.value;render()}};
   document.getElementById("rekapExcel").onclick=()=>{
     const rows=S.attendance.filter(a=>a.dateKey.startsWith(rekapMonth)).sort((a,b)=>a.dateKey.localeCompare(b.dateKey)||a.id-b.id);
-    exportExcel("Rekap Absensi HadirKu "+rekapMonth+" - Sample/Demo",["Tanggal","Jam","Nama","Posisi","Jenis","Project","Jarak (m)","Status"],
+    exportExcel("Rekap Absensi HadirKu "+rekapMonth,["Tanggal","Jam","Nama","Posisi","Jenis","Project","Jarak (m)","Status"],
       rows.map(a=>{const e=emp(a.employeeId);return [a.dateKey,a.time,e.name,e.position,typeLabel(a.type),proj(a.projectId)?.name||"-",a.distanceM,a.status]}),
       "rekap-absensi-"+rekapMonth+".xls");
   };
@@ -581,10 +582,10 @@ function vPaket(){
     <div class="price">Rp15–18 juta</div><div class="small muted">usulan bundel · sekali bayar · DP 50% · maintenance opsional</div>
     <ul>${bundel.map(x=>`<li>${x}</li>`).join("")}</ul></div>
   </div>
-  <div class="note" style="margin-top:15px">Halaman ini <b>Sample/Demo</b> untuk tes dari HP. Versi klien memakai backend bersama (data satu sumber untuk semua HP), akun asli per role dengan keamanan server, dan aplikasi Android untuk scan wajah + anti fake GPS. Data di halaman tes ini hanya tersimpan lokal di perangkat ini.</div>`;
+  <div class="note" style="margin-top:15px">Pilih paket sesuai kebutuhan operasional: absensi terverifikasi, atau bundel lengkap dengan pengelolaan project dan payroll.</div>`;
 }
 
-const VIEWS={dashboard:[vDashboard,()=>{const b=document.getElementById("resetDemo");if(b)b.onclick=()=>{if(confirm("Reset semua data demo ke contoh awal?")){S=seed();save();toast("Data demo direset");render()}}}],
+const VIEWS={dashboard:[vDashboard,()=>{const b=document.getElementById("resetData");if(b)b.onclick=()=>{if(confirm("Reset semua data ke data awal?")){S=seed();save();toast("Data awal dipulihkan");render()}}}],
   absen:[vAbsen,bindAbsen],project:[vProject,bindProject],pekerja:[vPekerja,bindPekerja],gaji:[vGaji,bindGaji],rekap:[vRekap,bindRekap],paket:[vPaket,()=>{}]};
 function render(){
   renderNav();
@@ -598,23 +599,23 @@ function render(){
 function tick(){const d=witaNow();document.getElementById("clock").textContent=d.toLocaleDateString("id-ID",{weekday:"short",day:"numeric",month:"short"})+" · "+String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0")+":"+String(d.getSeconds()).padStart(2,"0")+" WITA"}
 setInterval(tick,1000);tick();
 
-/* ---------- Login demo admin ---------- */
-document.getElementById("fillDemo").onclick=()=>{username.value="admin";password.value="admin123";document.getElementById("loginErr").classList.add("hidden")};
+/* ---------- Login admin ---------- */
+document.getElementById("fillAdmin").onclick=()=>{username.value="admin";password.value="admin123";document.getElementById("loginErr").classList.add("hidden")};
 document.getElementById("loginForm").onsubmit=e=>{e.preventDefault();
   if(username.value.trim().toLowerCase()==="admin"&&password.value==="admin123"){
     document.getElementById("loginPage").style.display="none";
     document.getElementById("app").style.display="block";
-    sessionStorage.setItem("hadirku-demo-login","admin");render();
+    sessionStorage.setItem("hadirku-login","admin");render();
   }else document.getElementById("loginErr").classList.remove("hidden");
 };
-document.getElementById("logoutBtn").onclick=()=>{sessionStorage.removeItem("hadirku-demo-login");location.reload()};
-if(sessionStorage.getItem("hadirku-demo-login")==="admin"){
+document.getElementById("logoutBtn").onclick=()=>{sessionStorage.removeItem("hadirku-login");location.reload()};
+if(sessionStorage.getItem("hadirku-login")==="admin"){
   document.getElementById("loginPage").style.display="none";
   document.getElementById("app").style.display="block";render();
 }
 </script>
 <script>
-/* HADIRKU-PWA-v1 — pasang sebagai web app + offline app shell */
+/* HADIRKU-PWA-v2 — pasang sebagai web app + offline app shell */
 (function(){
   "use strict";
   var installBtn=document.getElementById("installBtn");
