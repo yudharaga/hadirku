@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>HadirKu — Absensi, Project & Payroll</title>
 <meta name="description" content="HadirKu: absensi wajah dan GPS, master project, biaya tenaga, gaji, kasbon, dan slip gaji.">
-<!-- HADIRKU-PROJECT-PAYROLL-v1 · HADIRKU-PWA-v2 · HADIRKU-CLEAN-LABEL-v1 -->
+<!-- HADIRKU-PROJECT-PAYROLL-v1 · HADIRKU-PWA-v3 · HADIRKU-CLEAN-LABEL-v1 · HADIRKU-NO-PRICE-v1 -->
 <meta name="theme-color" content="#0b2a4a">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -66,8 +66,6 @@ h3.sec{font-size:17px;margin-bottom:4px}.row{display:flex;gap:12px;align-items:c
 .switch.on{background:var(--blue)}.switch.on.danger{background:var(--red)}.switch.on::after{left:25px}
 .note{background:#eff6ff;border:1px solid #bfdbfe;border-radius:12px;padding:12px 14px;font-size:13.5px}
 .note.amber{background:#fffbeb;border-color:#fde68a}
-.price{font-size:29px;font-weight:900;letter-spacing:-.4px}.pricecard{position:relative}.pricecard.hot{border:2px solid var(--blue)}
-.pricecard ul{list-style:none;display:grid;gap:8px;margin-top:12px;font-size:14px}.pricecard li::before{content:"✓ ";color:var(--green);font-weight:900}
 .modal{position:fixed;inset:0;background:rgba(7,29,53,.55);display:flex;align-items:center;justify-content:center;padding:16px;z-index:50}
 .modal .box{background:#fff;border-radius:18px;padding:22px;width:100%;max-width:520px;max-height:90vh;overflow:auto}
 #toast{position:fixed;left:50%;bottom:84px;transform:translateX(-50%) translateY(20px);background:var(--navy);color:#fff;font-weight:700;padding:12px 20px;border-radius:999px;box-shadow:0 10px 30px rgba(0,0,0,.3);opacity:0;pointer-events:none;transition:.25s;z-index:60;max-width:92vw;text-align:center}
@@ -151,7 +149,7 @@ aside{display:none}main{margin-left:0;padding:16px 14px 96px}
 
 <script>
 "use strict";
-/* HADIRKU-PROJECT-PAYROLL-v1 · HADIRKU-CLEAN-LABEL-v1 */
+/* HADIRKU-PROJECT-PAYROLL-v1 · HADIRKU-CLEAN-LABEL-v1 · HADIRKU-NO-PRICE-v1 */
 const LS_KEY="hadirku-v1";
 const LS_KEY_LAMA="hadirku-demo-v1";
 const rp=n=>"Rp"+Math.round(n).toLocaleString("id-ID");
@@ -290,8 +288,7 @@ const NAV=[
  {id:"project",icon:"⌖",label:"Project",sub:"Master project: koordinat, radius absen, anggaran upah"},
  {id:"pekerja",icon:"👥",label:"Pekerja",sub:"Posisi tukang/helper/mandor/staff + upah harian/bulanan"},
  {id:"gaji",icon:"💰",label:"Gaji & Kasbon",sub:"Hitung upah otomatis, kasbon, kunci terbayar, slip gaji WhatsApp"},
- {id:"rekap",icon:"🗓",label:"Rekap",sub:"Riwayat absensi + ekspor Excel / cetak PDF"},
- {id:"paket",icon:"🏷",label:"Paket & Harga",sub:"Paket dasar HadirKu + bundel project & payroll"}];
+ {id:"rekap",icon:"🗓",label:"Rekap",sub:"Riwayat absensi + ekspor Excel / cetak PDF"}];
 let view="dashboard";
 function renderNav(){
   document.getElementById("sideNav").innerHTML=NAV.map(n=>`<button class="navbtn ${view===n.id?"active":""}" data-nav="${n.id}"><span>${n.icon}</span>${n.label}</button>`).join("");
@@ -571,22 +568,9 @@ function bindRekap(){
   document.getElementById("rekapPdf").onclick=()=>window.print();
 }
 
-function vPaket(){
-  const dasar=["Aplikasi Android absensi scan wajah","GPS geofence multi-lokasi + anti fake GPS","Dashboard admin realtime: hadir, terlambat, belum absen","Tambah akun pekerja + titik koordinat","Pengajuan cuti/izin/sakit/lembur + persetujuan admin","Rekap harian/mingguan/bulanan + ekspor"];
-  const bundel=["Semua fitur Paket Dasar","Master project: koordinat, radius, anggaran upah per project","Posisi tukang/helper/mandor/staff + upah harian/bulanan","Pindah project di tengah hari, upah dibagi menurut jam","Hitung gaji otomatis: setengah hari, istirahat, lembur disetujui","Kasbon + potongan, kunci anti dobel bayar, slip gaji WhatsApp","Dashboard biaya tenaga per project vs anggaran","Ekspor rekap gaji Excel / PDF"];
-  return `<div class="grid g2">
-  <div class="card pricecard"><span class="badge">PAKET DASAR</span><h3 class="sec" style="margin-top:10px">HadirKu Absensi</h3>
-    <div class="price">Rp11.500.000</div><div class="small muted">sekali bayar · DP 50% · penawaran PEN-2026-12-002</div>
-    <ul>${dasar.map(x=>`<li>${x}</li>`).join("")}</ul></div>
-  <div class="card pricecard hot"><span class="badge" style="background:#dbeafe;color:#1d4ed8">BUNDEL PROJECT + PAYROLL</span><h3 class="sec" style="margin-top:10px">HadirKu + Modul Project & Payroll</h3>
-    <div class="price">Rp15–18 juta</div><div class="small muted">usulan bundel · sekali bayar · DP 50% · maintenance opsional</div>
-    <ul>${bundel.map(x=>`<li>${x}</li>`).join("")}</ul></div>
-  </div>
-  <div class="note" style="margin-top:15px">Pilih paket sesuai kebutuhan operasional: absensi terverifikasi, atau bundel lengkap dengan pengelolaan project dan payroll.</div>`;
-}
 
 const VIEWS={dashboard:[vDashboard,()=>{const b=document.getElementById("resetData");if(b)b.onclick=()=>{if(confirm("Reset semua data ke data awal?")){S=seed();save();toast("Data awal dipulihkan");render()}}}],
-  absen:[vAbsen,bindAbsen],project:[vProject,bindProject],pekerja:[vPekerja,bindPekerja],gaji:[vGaji,bindGaji],rekap:[vRekap,bindRekap],paket:[vPaket,()=>{}]};
+  absen:[vAbsen,bindAbsen],project:[vProject,bindProject],pekerja:[vPekerja,bindPekerja],gaji:[vGaji,bindGaji],rekap:[vRekap,bindRekap]};
 function render(){
   renderNav();
   const nav=NAV.find(n=>n.id===view);
@@ -615,7 +599,7 @@ if(sessionStorage.getItem("hadirku-login")==="admin"){
 }
 </script>
 <script>
-/* HADIRKU-PWA-v2 — pasang sebagai web app + offline app shell */
+/* HADIRKU-PWA-v3 — pasang sebagai web app + offline app shell */
 (function(){
   "use strict";
   var installBtn=document.getElementById("installBtn");
