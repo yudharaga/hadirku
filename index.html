@@ -831,7 +831,7 @@ function vGaji(){
     <td>${rp(r.grossPay)}</td><td>${r.otPay?rp(r.otPay):"-"}</td><td>${r.kasbon?"-"+rp(r.kasbon):"-"}</td><td>${r.potongan?"-"+rp(r.potongan):"-"}</td>
     <td><b>${rp(r.netPay)}</b></td><td>${r.paid?`<span class="pill p-green">Terbayar · terkunci</span>`:`<span class="pill p-amber">Belum dibayar</span>`}</td>
     <td><div class="row" style="gap:6px"><button class="btn ghost small" data-slip="${r.employee.id}">Slip</button>
-    ${r.paid?"":`<button class="btn small" data-pay="${r.employee.id}">Tandai Terbayar</button>`}</div></td></tr>`).join("")}
+    ${r.paid?`<button class="btn ghost small" data-cancelpay="${r.employee.id}">Batalkan Terbayar</button>`:`<button class="btn small" data-pay="${r.employee.id}">Tandai Terbayar</button>`}</div></td></tr>`).join("")}
   </tbody><tfoot><tr><td colspan="7" class="right"><b>Total gaji periode ini</b></td><td><b>${rp(total)}</b></td><td colspan="2"></td></tr></tfoot></table></div></div>
 
   <div class="grid g2" style="margin-top:15px">
@@ -871,6 +871,12 @@ function bindGaji(){
     if(S.payments.some(p=>p.employeeId===e.id&&p.period===gajiPeriod)){toast("Sudah terbayar — anti dobel bayar");return}
     S.payments.push({employeeId:e.id,period:gajiPeriod,label:fmtDate(todayKey())});save();
     toast("Gaji "+e.name+" ditandai terbayar & terkunci");render();
+  });
+  document.querySelectorAll("[data-cancelpay]").forEach(b=>b.onclick=()=>{
+    const e=emp(+b.dataset.cancelpay);if(!e)return;
+    if(b.dataset.yakin!=="1"){b.dataset.yakin="1";b.textContent="Yakin batalkan?";setTimeout(()=>{b.dataset.yakin="";b.textContent="Batalkan Terbayar"},4000);return}
+    S.payments=S.payments.filter(p=>!(p.employeeId===e.id&&p.period===gajiPeriod));save();
+    toast("Status terbayar "+e.name+" dibatalkan — kembali belum dibayar");render();
   });
   document.querySelectorAll("[data-delcash]").forEach(b=>b.onclick=()=>{S.cash=S.cash.filter(c=>c.id!==+b.dataset.delcash);save();render()});
   document.getElementById("cashForm").onsubmit=e=>{e.preventDefault();
