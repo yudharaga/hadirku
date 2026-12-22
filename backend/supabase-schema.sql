@@ -195,7 +195,7 @@ create trigger profiles_guard before update or delete on public.profiles
 -- ---------- Klaim undangan -> buat profil ----------
 -- Dipanggil client setelah signUp. Kode sekali pakai dan username undangan
 -- harus sama dengan username akun yang mendaftar.
-create or replace function public.claim_invite(invite_code text)
+create or replace function public.claim_invite(p_code text)
 returns public.profiles language plpgsql security definer set search_path = public as $$
 declare
   inv public.invites; prof public.profiles; my_email text; next_local bigint;
@@ -206,7 +206,7 @@ begin
   end if;
   select email into my_email from auth.users where id = auth.uid();
   select * into inv from public.invites
-   where code = invite_code and used_by is null for update;
+   where code = p_code and used_by is null for update;
   if not found then raise exception 'Kode undangan tidak valid atau sudah dipakai'; end if;
   if split_part(my_email, '@', 1) <> inv.username then
     raise exception 'Kode undangan ini untuk username lain';
