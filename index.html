@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>HadirKu — Absensi, Project & Payroll</title>
 <meta name="description" content="HadirKu: absensi wajah dan GPS, master project, biaya tenaga, gaji, kasbon, dan slip gaji.">
-<!-- HADIRKU-GLASS-v1 · HADIRKU-PROJECT-PAYROLL-v1 · HADIRKU-PWA-v4 · HADIRKU-CLEAN-LABEL-v1 · HADIRKU-NO-PRICE-v1 -->
+<!-- HADIRKU-LOGIN-CLEAN-v1 · HADIRKU-GLASS-v1 · HADIRKU-PROJECT-PAYROLL-v1 · HADIRKU-PWA-v4 · HADIRKU-CLEAN-LABEL-v1 · HADIRKU-NO-PRICE-v1 -->
 <meta name="theme-color" content="#0b2a4a">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -192,6 +192,13 @@ body.login-swap .login-brand{border-radius:46% 0 0 54%/38% 0 0 62%;background:li
 body.login-swap .login-form{animation:formSwap .55s cubic-bezier(.4,0,.2,1)}
 @keyframes formSwap{0%{transform:translateX(26px);opacity:.35}100%{transform:none;opacity:1}}
 @media(max-width:900px){.login-brand{border-radius:0 0 46% 54%/0 0 12% 14%;padding-bottom:56px}body.login-swap .login-brand{border-radius:0 0 54% 46%/0 0 14% 12%}#loginPage::before{width:110px;height:110px}#loginPage::after{width:60px;height:60px;left:calc(4% + 88px)}}
+/* HADIRKU-LOGIN-CLEAN-v1: login tanpa keterangan, spasi aesthetic */
+.login-brand{justify-content:center;align-items:center;text-align:center;min-height:340px}
+.login-brand .logo{font-size:52px}
+.login-form{gap:16px;padding:44px 38px}
+.login-form h1{text-align:center;margin-bottom:6px}
+.login-form .install-box{background:none;border:none;backdrop-filter:none;-webkit-backdrop-filter:none;padding:0;text-align:center}
+@media(max-width:900px){.login-brand{min-height:170px;padding:36px 28px 64px}.login-brand .logo{font-size:44px}.login-form{padding:30px 24px 34px}}
 </style>
 </head>
 <body>
@@ -200,33 +207,18 @@ body.login-swap .login-form{animation:formSwap .55s cubic-bezier(.4,0,.2,1)}
 <div id="loginPage">
   <div class="login-wrap">
     <div class="login-brand">
-      <div><span class="badge light">ABSENSI · PROJECT · PAYROLL</span></div>
       <div class="logo">Hadir<span>Ku</span></div>
-      <p style="color:#c3d6ea">Absensi terverifikasi yang langsung jadi biaya project dan slip gaji.</p>
-      <ul>
-        <li>Scan wajah + GPS geofence per project</li>
-        <li>Master project: koordinat, radius, anggaran upah</li>
-        <li>Pindah project di tengah hari, upah dibagi menurut jam</li>
-        <li>Gaji otomatis, kasbon, slip gaji siap salin WhatsApp</li>
-        <li>Dashboard biaya tenaga per project vs anggaran</li>
-      </ul>
-      <p class="small" style="color:#93b4d4">Kelola kehadiran, alokasi project, biaya tenaga, dan penggajian dalam satu aplikasi.</p>
     </div>
     <form class="login-form" id="loginForm">
-      <div><span class="badge">HADIRKU</span></div>
       <h1>Masuk HadirKu</h1>
-      <p class="muted small">Admin mengelola dashboard, project, pekerja, gaji, dan user. Karyawan masuk untuk absensi, riwayat, slip gaji, dan pengajuan.</p>
       <div><label class="lab" for="username">Username</label><input type="text" id="username" autocomplete="username" placeholder="username"></div>
       <div><label class="lab" for="password">Password</label><input type="password" id="password" autocomplete="current-password" placeholder="••••••••"></div>
       <div class="hidden" id="inviteWrap"><label class="lab" for="inviteCode">Kode undangan dari admin</label><input type="text" id="inviteCode" autocomplete="off" placeholder="cth. HADIRKU-XXXXXX-XXXX"></div>
       <div class="err hidden" id="loginErr">Username atau password salah, atau akun tidak aktif. Periksa kembali.</div>
       <button class="btn" type="submit" id="loginSubmit" style="padding:14px">Masuk HadirKu</button>
       <button type="button" class="btn ghost small hidden" id="toggleRegister">Punya kode undangan? Buat akun</button>
-      <div class="admin-box"><b>Akun admin bawaan:</b> username <b>admin</b><br><span class="muted">Ketuk tombol di bawah untuk isi otomatis. Akun karyawan dibuat admin dari menu User &amp; Role.</span><br><button type="button" class="btn ghost small" id="fillAdmin" style="margin-top:8px">Isi akun admin</button></div>
       <div class="install-box" id="installBox">
-        <b>Pasang HadirKu di HP</b>
-        <span class="muted">Jadikan web app: ikon di layar utama, tampil full-screen kayak aplikasi, dan tetap bisa dibuka offline.</span>
-        <button type="button" class="btn navy" id="installBtn">Pasang di HP</button>
+        <button type="button" class="btn ghost small" id="installBtn">Pasang di HP</button>
         <div class="hidden" id="installHelp">
           <b>Cara pasang manual (Chrome Android):</b>
           <ol>
@@ -237,7 +229,6 @@ body.login-swap .login-form{animation:formSwap .55s cubic-bezier(.4,0,.2,1)}
           </ol>
           <span class="muted">Di iPhone (Safari): tombol Bagikan → “Tambahkan ke Layar Utama”.</span>
         </div>
-        <span class="muted hidden" id="installDone">HadirKu sudah terpasang / dibuka sebagai aplikasi di perangkat ini.</span>
       </div>
     </form>
   </div>
@@ -1286,7 +1277,7 @@ function enterApp(user){
   sessionStorage.removeItem("hadirku-login");
   render();
 }
-document.getElementById("fillAdmin").onclick=()=>{username.value="admin";password.value=BACKEND_MODE?"":"admin123";document.getElementById("loginErr").classList.add("hidden")};
+/* HADIRKU-LOGIN-CLEAN-v1: keterangan login dihapus, tombol isi admin ikut hilang */
 document.getElementById("toggleRegister").onclick=()=>{
   registerMode=!registerMode;
   document.getElementById("inviteWrap").classList.toggle("hidden",!registerMode);
@@ -1296,8 +1287,6 @@ document.getElementById("toggleRegister").onclick=()=>{
 };
 if(BACKEND_MODE){
   document.getElementById("toggleRegister").classList.remove("hidden");
-  const box=document.querySelector(".admin-box");
-  if(box)box.innerHTML="<b>Mode backend aktif.</b><br><span class=\"muted\">Masuk dengan akun yang sudah terdaftar. Akun baru dibuat memakai kode undangan dari admin (admin pertama memakai kode bootstrap dari SQL).</span>";
 }
 document.getElementById("loginForm").onsubmit=e=>{e.preventDefault();
   if(BACKEND_MODE){backendLogin();return}
