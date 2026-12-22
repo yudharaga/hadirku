@@ -802,7 +802,7 @@ function bindPekerja(){
   });
   document.querySelectorAll("[data-delemp]").forEach(b=>b.onclick=()=>{
     const e=emp(+b.dataset.delemp);if(!e)return;
-    if(!confirm("Hapus pekerja "+e.name+"? Baris gaji/kasbon orang ini ikut hilang dari daftar. Rumus perhitungan tidak berubah."))return;
+    if(b.dataset.yakin!=="1"){b.dataset.yakin="1";b.textContent="Yakin hapus "+e.name+"?";setTimeout(()=>{b.dataset.yakin="";b.textContent="Hapus"},4000);return}
     S.employees=S.employees.filter(x=>x.id!==e.id);
     save();toast("Pekerja dihapus");render();
   });
