@@ -778,7 +778,7 @@ function vPekerja(){
   <div class="tblwrap"><table><thead><tr><th>Pekerja</th><th>Project utama</th><th>Upah</th><th></th></tr></thead><tbody>
   ${S.employees.map(e=>`<tr><td><div class="row">${avatar(e,36)}<div><b>${esc(e.name)}</b><br><span class="small muted">${esc(e.position)} · shift ${e.shiftStart}–${e.shiftEnd}</span></div></div></td>
     <td class="small">${esc(proj(e.projectId)?.name||"-")}</td><td><b>${rp(e.wageIdr)}</b><span class="small muted">/${e.wageType==="harian"?"hari":"bulan"}</span></td>
-    <td><button class="btn ghost small" data-editemp="${e.id}">Ubah</button></td></tr>`).join("")}
+    <td><div class="row"><button class="btn ghost small" data-editemp="${e.id}">Ubah</button><button class="btn ghost small" data-delemp="${e.id}">Hapus</button></div></td></tr>`).join("")}
   </tbody></table></div></div>
   <div class="card"><h3 class="sec" id="empFormTitle">Tambah Pekerja</h3>
   <form id="empForm" class="formgrid" style="margin-top:12px">
@@ -799,6 +799,12 @@ function bindPekerja(){
     document.getElementById("empFormTitle").textContent="Ubah Pekerja — "+e.name;
     efId.value=e.id;efName.value=e.name;efPos.value=e.position;efProj.value=e.projectId;efWageType.value=e.wageType;efWage.value=e.wageIdr;efStart.value=e.shiftStart;efEnd.value=e.shiftEnd;
     document.getElementById("efCancel").classList.remove("hidden");window.scrollTo({top:0,behavior:"smooth"});
+  });
+  document.querySelectorAll("[data-delemp]").forEach(b=>b.onclick=()=>{
+    const e=emp(+b.dataset.delemp);if(!e)return;
+    if(!confirm("Hapus pekerja "+e.name+"? Baris gaji/kasbon orang ini ikut hilang dari daftar. Rumus perhitungan tidak berubah."))return;
+    S.employees=S.employees.filter(x=>x.id!==e.id);
+    save();toast("Pekerja dihapus");render();
   });
   document.getElementById("efCancel").onclick=()=>render();
   document.getElementById("empForm").onsubmit=e=>{e.preventDefault();
