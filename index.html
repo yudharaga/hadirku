@@ -103,8 +103,10 @@ aside{display:none}main{margin-left:0;padding:16px 14px 96px}
       <p class="muted small">Admin mengelola dashboard, project, pekerja, gaji, dan user. Karyawan masuk untuk absensi, riwayat, slip gaji, dan pengajuan.</p>
       <div><label class="lab" for="username">Username</label><input type="text" id="username" autocomplete="username" placeholder="username"></div>
       <div><label class="lab" for="password">Password</label><input type="password" id="password" autocomplete="current-password" placeholder="••••••••"></div>
+      <div class="hidden" id="inviteWrap"><label class="lab" for="inviteCode">Kode undangan dari admin</label><input type="text" id="inviteCode" autocomplete="off" placeholder="cth. HADIRKU-XXXXXX-XXXX"></div>
       <div class="err hidden" id="loginErr">Username atau password salah, atau akun tidak aktif. Periksa kembali.</div>
-      <button class="btn" type="submit" style="padding:14px">Masuk HadirKu</button>
+      <button class="btn" type="submit" id="loginSubmit" style="padding:14px">Masuk HadirKu</button>
+      <button type="button" class="btn ghost small hidden" id="toggleRegister">Punya kode undangan? Buat akun</button>
       <div class="admin-box"><b>Akun admin bawaan:</b> username <b>admin</b><br><span class="muted">Ketuk tombol di bawah untuk isi otomatis. Akun karyawan dibuat admin dari menu User &amp; Role.</span><br><button type="button" class="btn ghost small" id="fillAdmin" style="margin-top:8px">Isi akun admin</button></div>
       <div class="install-box" id="installBox">
         <b>📱 Pasang HadirKu di HP</b>
@@ -137,7 +139,7 @@ aside{display:none}main{margin-left:0;padding:16px 14px 96px}
   <main>
     <div class="topbar">
       <div><h2 id="pageTitle">Dashboard</h2><div class="muted small" id="pageSub"></div></div>
-      <div class="row noprint"><span class="badge" id="currentUserChip">HADIRKU</span><span class="clock" id="clock"></span><button class="btn ghost small" id="logoutBtnTop">Keluar</button></div>
+      <div class="row noprint"><span class="badge" id="currentUserChip">HADIRKU</span><span class="badge hidden" id="syncStatus"></span><span class="clock" id="clock"></span><button class="btn ghost small" id="logoutBtnTop">Keluar</button></div>
     </div>
     <div id="view"></div>
   </main>
@@ -147,8 +149,16 @@ aside{display:none}main{margin-left:0;padding:16px 14px 96px}
 <div id="modalRoot"></div>
 <div id="toast"></div>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 "use strict";
+/* ===== KONFIGURASI BACKEND SUPABASE — isi dari Supabase Dashboard > Settings > API.
+   Kosongkan keduanya untuk mode lokal demo. Anon key aman di client (dijaga RLS);
+   JANGAN PERNAH menaruh service_role key di sini. ===== */
+const SUPABASE_URL="https://amgxqovcigvgmuzrwffj.supabase.co";
+const SUPABASE_ANON_KEY="sb_publishable_uFiyHLSJRrlcD5mva5EF5g_1bSdpOAy";
+const AUTH_EMAIL_DOMAIN="hadirku.local";
+const BACKEND_MODE=!!(SUPABASE_URL&&SUPABASE_ANON_KEY&&window.supabase);
 /* HADIRKU-PROJECT-PAYROLL-v1 · HADIRKU-CLEAN-LABEL-v1 · HADIRKU-NO-PRICE-v1 · HADIRKU-USER-ROLE-v1 */
 const LS_KEY="hadirku-v1";
 const LS_KEY_LAMA="hadirku-demo-v1";
@@ -214,6 +224,14 @@ function seed(){
 let S;
 try{S=JSON.parse(localStorage.getItem(LS_KEY)||localStorage.getItem(LS_KEY_LAMA))||seed()}catch(e){S=seed()}
 function normalizeData(){
+  if(typeof BACKEND_MODE!=="undefined"&&BACKEND_MODE){
+    if(!Array.isArray(S.users))S.users=[];
+    if(!Array.isArray(S.requests))S.requests=[];
+    if(!Array.isArray(S.overtime))S.overtime=[];
+    if(!Array.isArray(S.payments))S.payments=[];
+    if(!Array.isArray(S.cash))S.cash=[];
+    return;
+  }
   if(!Array.isArray(S.users)||!S.users.length){
     S.users=[
       {id:1,name:"Admin HadirKu",username:"admin",password:"admin123",role:"admin",employeeId:null,active:true,builtin:true},
@@ -229,8 +247,265 @@ function normalizeData(){
   if(!Array.isArray(S.cash))S.cash=[];
 }
 normalizeData();
-function save(){try{localStorage.setItem(LS_KEY,JSON.stringify(S))}catch(e){}}
+function save(){try{localStorage.setItem(LS_KEY,JSON.stringify(S))}catch(e){}
+  if(typeof scheduleSync==="function")scheduleSync()}
 save();
+
+/* ==========================================================================
+   HADIRKU-BACKEND-v1 — layer sinkronisasi Supabase (MVP)
+   - Config kosong  -> mode lokal demo (perilaku lama, localStorage saja).
+   - Config terisi  -> login Supabase Auth (username@hadirku.local),
+     state dimuat dari server, save() menyinkronkan perubahan per koleksi
+     (debounce + antrean offline persisten). Password TIDAK pernah dikirim.
+   Skema + RLS: backend/supabase-schema.sql · Panduan: backend/README.md
+   ========================================================================== */
+/* SYNC-CORE-START (fungsi murni, diuji di test/sync-core.test.js) */
+const SYNC_COLLECTIONS=["projects","employees","attendance","cash","overtime","payments","requests"];
+const paymentRowId=p=>p.employeeId*1000000+Number(String(p.period).replace("-",""));
+function rowFor(coll,item,companyId){
+  const data={...item};delete data.password;
+  const row={id:coll==="payments"?paymentRowId(item):item.id,company_id:companyId,
+    employee_id:coll==="projects"?null:(coll==="employees"?item.id:(item.employeeId??null)),data};
+  if(coll==="attendance"){row.date_key=item.dateKey;row.type=item.type;row.status=item.status}
+  if(coll==="payments"){row.period=item.period;delete data.id}
+  return row;
+}
+function stateToRows(state,companyId){
+  const out={};for(const c of SYNC_COLLECTIONS)out[c]=(state[c]||[]).map(i=>rowFor(c,i,companyId));
+  return out;
+}
+function rowsToCollections(rowsByColl){
+  const out={};
+  for(const c of SYNC_COLLECTIONS)
+    out[c]=(rowsByColl[c]||[]).map(r=>({...r.data})).sort((a,b)=>(a.id??0)-(b.id??0));
+  return out;
+}
+function diffRows(baseline,current){
+  const base=new Map((baseline||[]).map(r=>[r.id,JSON.stringify(r)]));
+  const cur=new Map((current||[]).map(r=>[r.id,JSON.stringify(r)]));
+  const inserts=[],updates=[],deletes=[];
+  for(const r of current||[]){
+    if(!base.has(r.id))inserts.push(r);
+    else if(base.get(r.id)!==cur.get(r.id))updates.push(r);
+  }
+  for(const r of baseline||[])if(!cur.has(r.id))deletes.push(r.id);
+  return {inserts,updates,deletes};
+}
+const profileToUser=p=>({id:p.local_id,name:p.name,username:p.username,role:p.role,
+  employeeId:p.employee_id,active:p.active!==false,profileId:p.id});
+/* SYNC-CORE-END */
+
+const sb=BACKEND_MODE?window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY):null;
+const authEmail=u=>String(u||"").trim().toLowerCase()+"@"+AUTH_EMAIL_DOMAIN;
+let myProfile=null,baselineRows=null,baselineSettings=null,baselineProfiles=null;
+let syncTimer=null,syncing=false,registerMode=false;
+const QUEUE_KEY="hadirku-sync-queue-v1";
+const loadQueue=()=>{try{return JSON.parse(localStorage.getItem(QUEUE_KEY))||{username:null,ops:[]}}catch(e){return{username:null,ops:[]}}};
+const storeQueue=q=>{try{localStorage.setItem(QUEUE_KEY,JSON.stringify(q))}catch(e){}};
+function setSyncStatus(txt){
+  const el=document.getElementById("syncStatus");if(!el)return;
+  el.textContent=txt;el.classList.remove("hidden");
+}
+function refreshSyncStatus(){
+  if(!BACKEND_MODE)return setSyncStatus("Mode lokal");
+  const n=loadQueue().ops.length;
+  setSyncStatus(syncing?"☁ Menyinkronkan…":n?("⚠ "+n+" perubahan antre"+(navigator.onLine?"":" (offline)")):"☁ Tersinkron");
+}
+function enqueueOps(ops){
+  if(!ops.length)return;
+  const q=loadQueue();q.username=myProfile?myProfile.username:q.username;
+  q.ops.push(...ops);storeQueue(q);refreshSyncStatus();flushQueue();
+}
+function scheduleSync(){
+  if(!BACKEND_MODE||!myProfile||!baselineRows)return;
+  clearTimeout(syncTimer);syncTimer=setTimeout(collectAndQueue,700);
+}
+function collectAndQueue(){
+  if(!BACKEND_MODE||!myProfile||!baselineRows)return;
+  const ops=[],current=stateToRows(S,myProfile.company_id);
+  for(const c of SYNC_COLLECTIONS){
+    const d=diffRows(baselineRows[c],current[c]);
+    d.inserts.forEach(row=>ops.push({table:c,type:"insert",row}));
+    d.updates.forEach(row=>ops.push({table:c,type:"update",row}));
+    d.deletes.forEach(id=>ops.push({table:c,type:"delete",id,company_id:myProfile.company_id}));
+  }
+  if(JSON.stringify(S.settings)!==baselineSettings)
+    ops.push({table:"company_settings",type:"settings",row:{company_id:myProfile.company_id,data:S.settings}});
+  if(myProfile.role==="admin"&&baselineProfiles){
+    const curIds=new Set();
+    for(const u of S.users){
+      if(!u.profileId)continue;curIds.add(u.id);
+      const b=baselineProfiles[u.id];
+      const patch={name:u.name,role:u.role,active:u.active,employee_id:u.employeeId};
+      if(b&&JSON.stringify(b)!==JSON.stringify(patch))
+        ops.push({table:"profiles",type:"profile-update",id:u.profileId,patch});
+      baselineProfiles[u.id]=patch;
+    }
+    for(const localId of Object.keys(baselineProfiles)){
+      if(!curIds.has(+localId)){
+        ops.push({table:"profiles",type:"profile-delete",local_id:+localId,company_id:myProfile.company_id});
+        delete baselineProfiles[localId];
+      }
+    }
+  }
+  baselineRows=current;baselineSettings=JSON.stringify(S.settings);
+  enqueueOps(ops);refreshSyncStatus();
+}
+async function runOp(op){
+  let res;
+  if(op.type==="insert")res=await sb.from(op.table).insert(op.row);
+  else if(op.type==="update")res=await sb.from(op.table).update(op.row)
+    .eq("company_id",op.row.company_id).eq("id",op.row.id);
+  else if(op.type==="delete")res=await sb.from(op.table).delete()
+    .eq("company_id",op.company_id).eq("id",op.id);
+  else if(op.type==="settings")res=await sb.from("company_settings")
+    .upsert(op.row,{onConflict:"company_id"});
+  else if(op.type==="profile-update")res=await sb.from("profiles").update(op.patch).eq("id",op.id);
+  else if(op.type==="profile-delete")res=await sb.from("profiles").delete()
+    .eq("company_id",op.company_id).eq("local_id",op.local_id);
+  if(res&&res.error)throw res.error;
+}
+async function flushQueue(){
+  if(!BACKEND_MODE||syncing||!myProfile)return;
+  const q=loadQueue();
+  if(q.username&&q.username!==myProfile.username)return; // antrean akun lain, jangan kirim
+  if(!q.ops.length)return refreshSyncStatus();
+  syncing=true;refreshSyncStatus();
+  while(q.ops.length){
+    try{await runOp(q.ops[0]);q.ops.shift();storeQueue(q)}
+    catch(e){
+      syncing=false;
+      if(e&&e.code==="23505"){ // bentrok unik: absen masuk dobel / bayar dobel / id bentrok
+        q.ops.shift();storeQueue(q);
+        toast("Server menolak perubahan dobel (absen/bayar/id bentrok). Data dimuat ulang dari server.");
+        await loadFromServer();return flushQueue();
+      }
+      console.warn("Sinkronisasi tertunda:",e&&e.message);
+      refreshSyncStatus();return; // tetap di antrean, dicoba lagi saat online/berkala
+    }
+  }
+  syncing=false;refreshSyncStatus();
+}
+window.addEventListener("online",()=>flushQueue());
+setInterval(()=>{if(BACKEND_MODE&&myProfile)flushQueue()},30000);
+
+async function fetchProfile(userId){
+  const {data,error}=await sb.from("profiles").select("*").eq("id",userId).maybeSingle();
+  if(error)throw error;return data;
+}
+async function loadFromServer(){
+  const rowsByColl={};
+  for(const c of SYNC_COLLECTIONS){
+    const {data,error}=await sb.from(c).select("*");
+    if(error)throw error;rowsByColl[c]=data||[];
+  }
+  const {data:profiles,error:pErr}=await sb.from("profiles").select("*");
+  if(pErr)throw pErr;
+  const {data:settingsRow,error:sErr}=await sb.from("company_settings").select("*").maybeSingle();
+  if(sErr)throw sErr;
+  const firstRun=myProfile.role==="admin"&&!rowsByColl.projects.length&&!rowsByColl.employees.length;
+  if(firstRun){
+    // Admin pertama: unggah master data awal (project+pekerja+pengaturan),
+    // TANPA riwayat absensi/kasbon contoh, agar aplikasi langsung bisa dipakai.
+    const seedData=seed();
+    S={...seedData,attendance:[],cash:[],overtime:[],payments:[],requests:[],
+       users:(profiles||[]).map(profileToUser)};
+    baselineRows=stateToRows({...S,projects:[],employees:[],attendance:[],cash:[],
+      overtime:[],payments:[],requests:[]},myProfile.company_id);
+    baselineSettings=null;
+  }else{
+    S={...rowsToCollections(rowsByColl),
+       settings:(settingsRow&&settingsRow.data)||{monthWorkdays:25,overtimeMultiplier:1.5,halfDayNetMin:240,breakMin:60},
+       users:(profiles||[]).map(profileToUser)};
+    baselineRows=stateToRows(S,myProfile.company_id);
+    baselineSettings=JSON.stringify(S.settings);
+  }
+  baselineProfiles={};
+  for(const u of S.users)baselineProfiles[u.id]={name:u.name,role:u.role,active:u.active,employee_id:u.employeeId};
+  // Counter id berbasis epoch detik: kecil kemungkinan bentrok antar perangkat.
+  const epoch=Math.floor(Date.now()/1000);
+  const nextAfter=arr=>Math.max(epoch,...arr.map(x=>(x.id||0)+1),1);
+  S.nextAtt=nextAfter(S.attendance);S.nextEmp=nextAfter(S.employees);
+  S.nextProj=nextAfter(S.projects);S.nextCash=nextAfter(S.cash);
+  S.nextReq=nextAfter(S.requests);S.nextUser=nextAfter(S.users);
+  try{localStorage.setItem(LS_KEY,JSON.stringify(S))}catch(e){}
+  if(firstRun){collectAndQueue();toast("Master data awal diunggah ke server. Silakan sesuaikan project & pekerja.")}
+  refreshSyncStatus();
+}
+async function enterBackend(userId){
+  myProfile=await fetchProfile(userId);
+  if(!myProfile)throw new Error("Akun ini belum terhubung ke perusahaan. Daftar memakai kode undangan dari admin.");
+  if(!myProfile.active)throw new Error("Akun tidak aktif. Hubungi admin.");
+  await flushQueue();           // kirim antrean offline akun ini dulu
+  await loadFromServer();
+  const me=S.users.find(u=>u.profileId===myProfile.id)||profileToUser(myProfile);
+  enterApp(me);refreshSyncStatus();
+}
+function loginError(msg){
+  const el=document.getElementById("loginErr");el.textContent=msg;el.classList.remove("hidden");
+}
+async function backendLogin(){
+  const u=username.value.trim().toLowerCase();
+  if(registerMode){
+    const code=document.getElementById("inviteCode").value.trim();
+    if(!/^[a-z0-9._]{3,30}$/.test(u))return loginError("Username 3–30 karakter: huruf kecil, angka, titik, atau underscore.");
+    if(password.value.length<6)return loginError("Password minimal 6 karakter.");
+    if(!code)return loginError("Kode undangan wajib diisi.");
+    const {data,error}=await sb.auth.signUp({email:authEmail(u),password:password.value});
+    if(error)return loginError("Pendaftaran gagal: "+error.message);
+    if(!data.session)return loginError("Pendaftaran butuh konfirmasi email. Admin: matikan 'Confirm email' di Supabase Authentication, lalu coba lagi.");
+    const {error:claimErr}=await sb.rpc("claim_invite",{invite_code:code});
+    if(claimErr){await sb.auth.signOut();return loginError("Kode undangan ditolak: "+claimErr.message)}
+  }else{
+    const {error}=await sb.auth.signInWithPassword({email:authEmail(u),password:password.value});
+    if(error)return loginError("Username atau password salah, atau akun belum terdaftar.");
+  }
+  const {data:{user}}=await sb.auth.getUser();
+  try{await enterBackend(user.id)}
+  catch(e){await sb.auth.signOut();myProfile=null;loginError(e.message)}
+}
+/* Tambah user di mode backend = buat kode undangan (admin tidak bisa membuat
+   akun Auth orang lain tanpa service-role key). Form yang sama tetap dipakai;
+   kolom password diabaikan karena orangnya membuat password sendiri. */
+async function backendUserSubmit(err){
+  const id=ufId.value?+ufId.value:null;
+  const existing=id?S.users.find(u=>u.id===id):null;
+  const name=ufName.value.trim(),uname=ufUsername.value.trim().toLowerCase();
+  const role=ufRole.value,active=ufActive.value==="1";
+  if(!name)return err("Nama wajib diisi.");
+  if(!/^[a-z0-9._]{3,30}$/.test(uname))return err("Username 3–30 karakter: huruf kecil, angka, titik, atau underscore.");
+  if(S.users.some(u=>u.username===uname&&u.id!==id))return err("Username sudah dipakai user lain.");
+  let employeeId=null;
+  if(role==="karyawan"){
+    const empData={name,position:ufPos.value,projectId:+ufProj.value,wageType:ufWageType.value,
+      wageIdr:Math.max(0,+ufWage.value||0),shiftStart:ufStart.value||"08:00",shiftEnd:ufEnd.value||"17:00"};
+    if(ufEmployee.value==="new"){employeeId=S.nextEmp++;S.employees.push({id:employeeId,...empData})}
+    else{
+      employeeId=+ufEmployee.value;
+      if(S.users.some(u=>u.employeeId===employeeId&&u.id!==id))return err("Data pekerja itu sudah terhubung ke akun karyawan lain.");
+      Object.assign(emp(employeeId),empData);
+    }
+  }
+  if(existing){
+    if(uname!==existing.username)return err("Username tidak bisa diganti di mode backend. Buat undangan baru bila perlu.");
+    if(ufPassword.value)return err("Password user lain tidak bisa diganti dari sini. Orang tersebut mengganti passwordnya sendiri / admin reset di Supabase.");
+    const g=guardAdminChange(existing,role,active);if(g)return err(g);
+    Object.assign(existing,{name,role,active,employeeId});
+    if(existing.id===currentUser.id)currentUser=existing;
+    save();toast("User "+name+" diperbarui");render();return;
+  }
+  save();collectAndQueue();await flushQueue(); // pastikan data pekerja baru sampai server dulu
+  const code="HADIRKU-"+Math.random().toString(36).slice(2,8).toUpperCase()
+             +"-"+Math.random().toString(36).slice(2,6).toUpperCase();
+  const {error}=await sb.from("invites").insert({company_id:myProfile.company_id,code,
+    username:uname,name,role,employee_id:employeeId});
+  if(error)return err("Gagal membuat kode undangan: "+error.message);
+  alert("Kode undangan untuk "+name+" (@"+uname+", "+roleLabel(role)+"):\n\n"+code+
+        "\n\nBerikan kode ini ke orangnya. Dia membuka HadirKu, memilih 'Punya kode undangan?', "+
+        "mengisi username persis @"+uname+", membuat password sendiri, lalu memasukkan kode ini. Kode sekali pakai.");
+  render();
+}
+
 let currentUser=null;
 const findUser=username=>S.users.find(u=>u.username===String(username||"").trim().toLowerCase());
 const activeAdmins=()=>S.users.filter(u=>u.role==="admin"&&u.active);
@@ -691,6 +966,7 @@ function bindUser(){
     S.users=S.users.filter(x=>x.id!==u.id);save();toast("User "+u.name+" dihapus");render();
   });
   document.getElementById("userForm").onsubmit=e=>{e.preventDefault();
+    if(BACKEND_MODE){backendUserSubmit(err);return}
     const id=ufId.value?+ufId.value:null;
     const existing=id?S.users.find(u=>u.id===id):null;
     const name=ufName.value.trim(),username=ufUsername.value.trim().toLowerCase();
@@ -847,7 +1123,7 @@ function bindPengajuanSaya(){
   };
 }
 
-const VIEWS={dashboard:[vDashboard,()=>{const b=document.getElementById("resetData");if(b)b.onclick=()=>{if(confirm("Reset semua data ke data awal?")){S=seed();normalizeData();currentUser=findUser(currentUser.username)||S.users[0];save();toast("Data awal dipulihkan");render()}}}],
+const VIEWS={dashboard:[vDashboard,()=>{const b=document.getElementById("resetData");if(b)b.onclick=()=>{if(BACKEND_MODE){toast("Reset data awal tidak tersedia di mode backend agar data server tidak terhapus.");return}if(confirm("Reset semua data ke data awal?")){S=seed();normalizeData();currentUser=findUser(currentUser.username)||S.users[0];save();toast("Data awal dipulihkan");render()}}}],
   absen:[vAbsen,bindAbsen],project:[vProject,bindProject],pekerja:[vPekerja,bindPekerja],gaji:[vGaji,bindGaji],rekap:[vRekap,bindRekap],
   pengajuan:[vPengajuanAdmin,bindPengajuanAdmin],user:[vUser,bindUser],
   beranda:[vBeranda,bindBeranda],riwayat:[vRiwayat,()=>{}],"gaji-saya":[vGajiSaya,bindGajiSaya],"pengajuan-saya":[vPengajuanSaya,bindPengajuanSaya]};
@@ -874,17 +1150,41 @@ function enterApp(user){
   sessionStorage.removeItem("hadirku-login");
   render();
 }
-document.getElementById("fillAdmin").onclick=()=>{username.value="admin";password.value="admin123";document.getElementById("loginErr").classList.add("hidden")};
+document.getElementById("fillAdmin").onclick=()=>{username.value="admin";password.value=BACKEND_MODE?"":"admin123";document.getElementById("loginErr").classList.add("hidden")};
+document.getElementById("toggleRegister").onclick=()=>{
+  registerMode=!registerMode;
+  document.getElementById("inviteWrap").classList.toggle("hidden",!registerMode);
+  document.getElementById("loginSubmit").textContent=registerMode?"Buat akun & masuk":"Masuk HadirKu";
+  document.getElementById("toggleRegister").textContent=registerMode?"Sudah punya akun? Masuk":"Punya kode undangan? Buat akun";
+  document.getElementById("loginErr").classList.add("hidden");
+};
+if(BACKEND_MODE){
+  document.getElementById("toggleRegister").classList.remove("hidden");
+  const box=document.querySelector(".admin-box");
+  if(box)box.innerHTML="<b>Mode backend aktif.</b><br><span class=\"muted\">Masuk dengan akun yang sudah terdaftar. Akun baru dibuat memakai kode undangan dari admin (admin pertama memakai kode bootstrap dari SQL).</span>";
+}
 document.getElementById("loginForm").onsubmit=e=>{e.preventDefault();
+  if(BACKEND_MODE){backendLogin();return}
   const user=findUser(username.value);
   if(user&&user.active&&user.password===password.value&&(user.role==="admin"||emp(user.employeeId))){
     enterApp(user);
   }else document.getElementById("loginErr").classList.remove("hidden");
 };
-const doLogout=()=>{sessionStorage.removeItem("hadirku-user");sessionStorage.removeItem("hadirku-login");location.reload()};
+const doLogout=async()=>{
+  if(BACKEND_MODE&&loadQueue().ops.length&&!confirm("Masih ada perubahan yang belum tersinkron. Tetap keluar? Antrean tetap tersimpan dan dikirim saat akun ini masuk lagi."))return;
+  sessionStorage.removeItem("hadirku-user");sessionStorage.removeItem("hadirku-login");
+  if(BACKEND_MODE){try{await sb.auth.signOut()}catch(e){}}
+  location.reload()};
 document.getElementById("logoutBtn").onclick=doLogout;
 document.getElementById("logoutBtnTop").onclick=doLogout;
-(function restoreSession(){
+(async function restoreSession(){
+  if(BACKEND_MODE){
+    try{
+      const {data:{session}}=await sb.auth.getSession();
+      if(session)await enterBackend(session.user.id);
+    }catch(e){console.warn("Sesi backend tidak dipulihkan:",e.message)}
+    return;
+  }
   const saved=sessionStorage.getItem("hadirku-user")||(sessionStorage.getItem("hadirku-login")==="admin"?"admin":null);
   if(!saved)return;
   const user=findUser(saved);
