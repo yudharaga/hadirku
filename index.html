@@ -452,8 +452,12 @@ async function backendLogin(){
     if(password.value.length<6)return loginError("Password minimal 6 karakter.");
     if(!code)return loginError("Kode undangan wajib diisi.");
     const {data,error}=await sb.auth.signUp({email:authEmail(u),password:password.value});
-    if(error)return loginError("Pendaftaran gagal: "+error.message);
-    if(!data.session){
+    if(error&&/already/i.test(error.message)){
+      // Akun sudah kebentuk dari percobaan sebelumnya: masuk lalu klaim kode.
+      const {error:siErr}=await sb.auth.signInWithPassword({email:authEmail(u),password:password.value});
+      if(siErr)return loginError("Username sudah terdaftar dengan password lain. Pakai password yang sama seperti percobaan pertama, atau hubungi admin.");
+    }else if(error)return loginError("Pendaftaran gagal: "+error.message);
+    if(!error&&!data.session){
       // Username mungkin sudah terdaftar dari percobaan sebelumnya yang
       // klaim kodenya gagal: masuk dengan password yang sama, lalu klaim.
       const {error:siErr}=await sb.auth.signInWithPassword({email:authEmail(u),password:password.value});
