@@ -5,12 +5,15 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>HadirKu — Absensi, Project & Payroll</title>
 <meta name="description" content="HadirKu: absensi wajah dan GPS, master project, biaya tenaga, gaji, kasbon, dan slip gaji.">
-<!-- HADIRKU-PROJECT-PAYROLL-v1 · HADIRKU-PWA-v4 · HADIRKU-CLEAN-LABEL-v1 · HADIRKU-NO-PRICE-v1 -->
+<!-- HADIRKU-GLASS-v1 · HADIRKU-PROJECT-PAYROLL-v1 · HADIRKU-PWA-v4 · HADIRKU-CLEAN-LABEL-v1 · HADIRKU-NO-PRICE-v1 -->
 <meta name="theme-color" content="#0b2a4a">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="HadirKu">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
@@ -77,6 +80,86 @@ aside{display:none}main{margin-left:0;padding:16px 14px 96px}
 .bottomnav button{flex:1;min-width:64px;background:none;border:0;font-size:11px;font-weight:800;color:var(--muted);padding:7px 2px;border-radius:10px;display:flex;flex-direction:column;align-items:center;gap:2px}
 .bottomnav button .ic{font-size:19px}.bottomnav button.active{color:var(--blue);background:#eff6ff}.formgrid{grid-template-columns:1fr}}
 @media print{aside,.bottomnav,.topbar .noprint,.noprint{display:none!important}main{margin:0;padding:0}body{background:#fff}.card{box-shadow:none}}
+
+/* ===== HADIRKU-GLASS-v1 — tema glass keluarga website laporan + pola dashboard glass reel Rayva (panel glass di atas gradasi, nav pill indikator aktif) ===== */
+:root{--ink:#12263f;--muted:#526b86;--line:rgba(18,58,99,.14);--card:rgba(255,255,255,.62);--glass:rgba(255,255,255,.55);--glass2:rgba(255,255,255,.78);--glassline:rgba(255,255,255,.75);--shadow:0 14px 36px rgba(11,42,74,.16);--radius:18px}
+body{font-family:"Plus Jakarta Sans","Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;background:radial-gradient(900px 520px at 8% -5%,rgba(56,189,248,.55),transparent 60%),radial-gradient(820px 520px at 105% 12%,rgba(167,139,250,.50),transparent 60%),radial-gradient(760px 560px at 55% 115%,rgba(45,212,191,.45),transparent 62%),linear-gradient(155deg,#dbeafe,#e0e7ff 45%,#ccfbf1);background-attachment:fixed;min-height:100vh}
+h1,h2,h3,.logo,.kpi .n{letter-spacing:-.02em}
+.card{background:var(--card);border:1px solid var(--glassline);backdrop-filter:blur(16px) saturate(1.5);-webkit-backdrop-filter:blur(16px) saturate(1.5);box-shadow:var(--shadow);transition:transform .25s ease,box-shadow .25s ease}
+.card:hover{transform:translateY(-2px);box-shadow:0 20px 44px rgba(11,42,74,.20)}
+.btn{border-radius:999px;background:linear-gradient(120deg,#0284c7,#2563eb 55%,#7c3aed);box-shadow:0 8px 20px rgba(37,99,235,.32);transition:transform .18s ease,box-shadow .18s ease,filter .18s ease}
+.btn:hover{filter:brightness(1.08);transform:translateY(-1px)}
+.btn.ghost{background:var(--glass2);color:var(--navy);border:1px solid var(--glassline);backdrop-filter:blur(10px);box-shadow:none}
+.btn.navy{background:linear-gradient(120deg,#0b2a4a,#123a63)}
+.btn.green{background:linear-gradient(120deg,#15803d,#16a34a)}
+.btn.red{background:linear-gradient(120deg,#b91c1c,#dc2626)}
+input[type=text],input[type=password],input[type=number],input[type=time],input[type=month],input[type=date],select,textarea{background:var(--glass2);border:1px solid var(--line);border-radius:13px;backdrop-filter:blur(8px)}
+.seg button{background:var(--glass);border:1px solid var(--glassline);border-radius:999px;transition:all .2s ease}
+.seg button.on{background:linear-gradient(120deg,#0284c7,#2563eb,#7c3aed);border-color:transparent;color:#fff;box-shadow:0 6px 16px rgba(37,99,235,.35)}
+.note,.install-box,.admin-box{background:var(--glass);border:1px solid var(--glassline);backdrop-filter:blur(12px);border-radius:16px}
+.modal{background:rgba(4,10,24,.45);backdrop-filter:blur(6px)}
+.modal .box{background:var(--glass2);border:1px solid var(--glassline);backdrop-filter:blur(20px) saturate(1.5);border-radius:22px;box-shadow:var(--shadow)}
+.badge{background:var(--glass2);border:1px solid var(--glassline);color:var(--navy);backdrop-filter:blur(8px)}
+#loginPage{background:radial-gradient(900px 520px at 8% -5%,rgba(56,189,248,.65),transparent 60%),radial-gradient(820px 520px at 105% 12%,rgba(167,139,250,.55),transparent 60%),radial-gradient(760px 560px at 55% 115%,rgba(45,212,191,.5),transparent 62%),linear-gradient(155deg,#0d1b36,#0b2a4a 55%,#040a18)}
+.login-wrap{background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.35);backdrop-filter:blur(22px) saturate(1.5);-webkit-backdrop-filter:blur(22px) saturate(1.5);border-radius:26px}
+.login-brand{background:linear-gradient(160deg,rgba(11,42,74,.55),rgba(18,58,99,.35))}
+.login-form{background:rgba(255,255,255,.72);backdrop-filter:blur(18px)}
+/* sidebar glass melayang + animasi */
+aside{inset:14px auto 14px 14px;width:242px;border-radius:24px;background:linear-gradient(170deg,rgba(13,27,54,.82),rgba(11,42,74,.72));border:1px solid rgba(255,255,255,.28);backdrop-filter:blur(22px) saturate(1.6);-webkit-backdrop-filter:blur(22px) saturate(1.6);box-shadow:0 24px 54px rgba(4,10,24,.38);transition:width .32s cubic-bezier(.4,0,.2,1),transform .34s cubic-bezier(.4,0,.2,1);overflow:hidden}
+main{margin-left:270px;transition:margin .32s cubic-bezier(.4,0,.2,1)}
+#sideNav{display:grid;gap:4px}
+.navbtn{position:relative;border-radius:999px;padding:10px 12px;transition:background .22s ease,color .22s ease,transform .22s ease;white-space:nowrap}
+.navbtn .ic{display:inline-flex;width:30px;height:30px;flex:0 0 30px;align-items:center;justify-content:center;border-radius:50%;background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.16);transition:all .22s ease}
+.navbtn .ic svg{width:16px;height:16px}
+.navbtn:hover{background:rgba(255,255,255,.12);transform:translateX(4px)}
+.navbtn:hover .ic{background:rgba(56,189,248,.35);transform:scale(1.08)}
+.navbtn.active{background:linear-gradient(120deg,rgba(2,132,199,.92),rgba(37,99,235,.92),rgba(124,58,237,.92));color:#fff;box-shadow:0 10px 24px rgba(37,99,235,.45);animation:navIn .34s cubic-bezier(.34,1.4,.64,1)}
+.navbtn.active .ic{background:rgba(255,255,255,.22);border-color:rgba(255,255,255,.4)}
+@keyframes navIn{from{transform:translateX(-8px) scale(.97);opacity:.6}to{transform:none;opacity:1}}
+#collapseBtn{align-self:flex-end;width:32px;height:32px;border-radius:50%;border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.12);color:#fff;display:flex;align-items:center;justify-content:center;transition:transform .3s ease,background .2s}
+#collapseBtn:hover{background:rgba(56,189,248,.4)}
+body.side-collapsed aside{width:78px}
+body.side-collapsed main{margin-left:106px}
+body.side-collapsed aside .logo,body.side-collapsed aside .sub,body.side-collapsed aside .foot,body.side-collapsed .navbtn .lb{display:none}
+body.side-collapsed .navbtn{justify-content:center;padding:8px}
+body.side-collapsed #collapseBtn{transform:rotate(180deg);align-self:center}
+#burgerBtn{display:none;width:42px;height:42px;border-radius:50%;border:1px solid var(--glassline);background:var(--glass2);color:var(--navy);align-items:center;justify-content:center;backdrop-filter:blur(10px);flex:0 0 42px}
+#drawerOverlay{display:none;position:fixed;inset:0;background:rgba(4,10,24,.5);backdrop-filter:blur(4px);z-index:19;opacity:0;transition:opacity .3s}
+.topbar{background:var(--glass);border:1px solid var(--glassline);border-radius:20px;padding:14px 18px;backdrop-filter:blur(16px) saturate(1.5);-webkit-backdrop-filter:blur(16px) saturate(1.5);box-shadow:var(--shadow)}
+#view>*{animation:rise .38s cubic-bezier(.22,.9,.32,1) both}
+#view>*:nth-child(2){animation-delay:.05s}#view>*:nth-child(3){animation-delay:.1s}#view>*:nth-child(4){animation-delay:.15s}
+@keyframes rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+.bottomnav .ic svg{width:20px;height:20px}
+@media(max-width:900px){
+ aside{display:flex;width:min(82vw,300px);transform:translateX(calc(-100% - 20px));z-index:40}
+ body.drawer-open aside{transform:none}
+ body.drawer-open #drawerOverlay{display:block;opacity:1}
+ main{margin-left:0}
+ #burgerBtn{display:inline-flex}
+ #collapseBtn{display:none}
+ body.side-collapsed aside{width:min(82vw,300px)}
+ body.side-collapsed aside .logo,body.side-collapsed aside .sub,body.side-collapsed aside .foot,body.side-collapsed .navbtn .lb{display:block}
+ body.side-collapsed .navbtn{justify-content:flex-start;padding:10px 12px}
+ .bottomnav{background:rgba(255,255,255,.68);border-top:1px solid var(--glassline);backdrop-filter:blur(18px) saturate(1.6);-webkit-backdrop-filter:blur(18px) saturate(1.6)}
+ .bottomnav button{border-radius:16px;transition:all .22s ease;padding:6px 2px}.badge{white-space:nowrap}
+ .bottomnav button.active{color:#fff;background:linear-gradient(120deg,#0284c7,#2563eb,#7c3aed);box-shadow:0 8px 18px rgba(37,99,235,.4);animation:navIn .3s ease}
+}
+@media(prefers-color-scheme:dark){
+ :root{--ink:#e8f1fc;--muted:#a9bed6;--line:rgba(255,255,255,.16);--card:rgba(16,34,64,.58);--glass:rgba(16,34,64,.52);--glass2:rgba(23,45,82,.72);--glassline:rgba(255,255,255,.22);--shadow:0 16px 40px rgba(0,0,0,.42);--greenbg:rgba(21,128,61,.3);--green:#86efac;--redbg:rgba(185,28,28,.32);--red:#fca5a5;--amberbg:rgba(180,83,9,.32);--amber:#fcd34d}
+ body{background:radial-gradient(900px 520px at 8% -5%,rgba(14,116,233,.55),transparent 60%),radial-gradient(820px 520px at 105% 12%,rgba(124,58,237,.48),transparent 60%),radial-gradient(760px 560px at 55% 115%,rgba(13,148,136,.42),transparent 62%),linear-gradient(155deg,#0d1b36,#0a1830 55%,#040a18)}
+ .btn.ghost,#burgerBtn{color:#e8f1fc}
+ .badge{color:#dbeafe}
+ .topbar .clock{color:#7dd3fc}
+ .login-form{background:rgba(13,27,54,.72);color:#e8f1fc}
+ .p-blue{background:rgba(37,99,235,.35);color:#bfdbfe}.p-grey{background:rgba(100,116,139,.35);color:#cbd5e1}
+ .bar{background:rgba(255,255,255,.16)}
+ .switch{background:rgba(255,255,255,.25)}
+ .bottomnav{background:rgba(10,24,48,.72)}
+ .bottomnav button{color:#a9bed6}
+ th{color:#a9bed6}
+ select option{color:#12263f}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 </style>
 </head>
 <body>
@@ -109,7 +192,7 @@ aside{display:none}main{margin-left:0;padding:16px 14px 96px}
       <button type="button" class="btn ghost small hidden" id="toggleRegister">Punya kode undangan? Buat akun</button>
       <div class="admin-box"><b>Akun admin bawaan:</b> username <b>admin</b><br><span class="muted">Ketuk tombol di bawah untuk isi otomatis. Akun karyawan dibuat admin dari menu User &amp; Role.</span><br><button type="button" class="btn ghost small" id="fillAdmin" style="margin-top:8px">Isi akun admin</button></div>
       <div class="install-box" id="installBox">
-        <b>📱 Pasang HadirKu di HP</b>
+        <b>Pasang HadirKu di HP</b>
         <span class="muted">Jadikan web app: ikon di layar utama, tampil full-screen kayak aplikasi, dan tetap bisa dibuka offline.</span>
         <button type="button" class="btn navy" id="installBtn">Pasang di HP</button>
         <div class="hidden" id="installHelp">
@@ -122,7 +205,7 @@ aside{display:none}main{margin-left:0;padding:16px 14px 96px}
           </ol>
           <span class="muted">Di iPhone (Safari): tombol Bagikan → “Tambahkan ke Layar Utama”.</span>
         </div>
-        <span class="muted hidden" id="installDone">✅ HadirKu sudah terpasang / dibuka sebagai aplikasi di perangkat ini.</span>
+        <span class="muted hidden" id="installDone">HadirKu sudah terpasang / dibuka sebagai aplikasi di perangkat ini.</span>
       </div>
     </form>
   </div>
@@ -591,20 +674,20 @@ function exportExcel(title,headers,rows,name){
 
 /* ---------- Navigasi ---------- */
 const ADMIN_NAV=[
- {id:"dashboard",icon:"▦",label:"Dashboard",sub:"Kehadiran hari ini + biaya tenaga per project vs anggaran"},
- {id:"absen",icon:"◎",label:"Absensi",sub:"Masuk / pindah project / pulang dengan verifikasi wajah & GPS"},
- {id:"project",icon:"⌖",label:"Project",sub:"Master project: koordinat, radius absen, anggaran upah"},
- {id:"pekerja",icon:"👥",label:"Pekerja",sub:"Posisi tukang/helper/mandor/staff + upah harian/bulanan"},
- {id:"gaji",icon:"💰",label:"Gaji & Kasbon",sub:"Hitung upah otomatis, kasbon, kunci terbayar, slip gaji WhatsApp"},
- {id:"rekap",icon:"🗓",label:"Rekap",sub:"Riwayat absensi + ekspor Excel / cetak PDF"},
- {id:"pengajuan",icon:"📨",label:"Pengajuan",sub:"Persetujuan izin, sakit, cuti, dan lembur karyawan"},
- {id:"user",icon:"🔐",label:"User & Role",sub:"Tambah user admin/karyawan, ubah role, nonaktifkan, atau hapus akun"}];
+ {id:"dashboard",icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>',label:"Dashboard",sub:"Kehadiran hari ini + biaya tenaga per project vs anggaran"},
+ {id:"absen",icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3.5"/></svg>',label:"Absensi",sub:"Masuk / pindah project / pulang dengan verifikasi wajah & GPS"},
+ {id:"project",icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-5.5-7-11a7 7 0 0 1 14 0c0 5.5-7 11-7 11z"/><circle cx="12" cy="10" r="2.6"/></svg>',label:"Project",sub:"Master project: koordinat, radius absen, anggaran upah"},
+ {id:"pekerja",icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 20c.6-3.2 2.8-5 5.5-5s4.9 1.8 5.5 5"/><path d="M16 5.4a3.2 3.2 0 0 1 0 5.9M17.5 15.3c1.7.7 2.7 2.3 3 4.7"/></svg>',label:"Pekerja",sub:"Posisi tukang/helper/mandor/staff + upah harian/bulanan"},
+ {id:"gaji",icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="2.5"/><path d="M3 10h18M7 15h4"/></svg>',label:"Gaji & Kasbon",sub:"Hitung upah otomatis, kasbon, kunci terbayar, slip gaji WhatsApp"},
+ {id:"rekap",icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>',label:"Rekap",sub:"Riwayat absensi + ekspor Excel / cetak PDF"},
+ {id:"pengajuan",icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.5 5.1 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.5-6.9A2 2 0 0 0 16.7 4H7.3a2 2 0 0 0-1.8 1.1z"/></svg>',label:"Pengajuan",sub:"Persetujuan izin, sakit, cuti, dan lembur karyawan"},
+ {id:"user",icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5c0 4.6-3 8.4-7 10-4-1.6-7-5.4-7-10V6z"/><path d="M9.5 12l2 2 3.5-4"/></svg>',label:"User & Role",sub:"Tambah user admin/karyawan, ubah role, nonaktifkan, atau hapus akun"}];
 const EMP_NAV=[
- {id:"beranda",icon:"🏠",label:"Beranda",sub:"Status absensi, jadwal shift, dan project tugas Anda"},
- {id:"absen",icon:"◎",label:"Absen Saya",sub:"Masuk / pindah project / pulang untuk akun Anda sendiri"},
- {id:"riwayat",icon:"🗓",label:"Riwayat",sub:"Riwayat absensi Anda sendiri"},
- {id:"gaji-saya",icon:"💰",label:"Gaji Saya",sub:"Slip gaji dan kasbon Anda sendiri"},
- {id:"pengajuan-saya",icon:"📨",label:"Pengajuan",sub:"Ajukan izin, sakit, cuti, atau lembur"}];
+ {id:"beranda",icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M9.5 21v-6h5v6"/></svg>',label:"Beranda",sub:"Status absensi, jadwal shift, dan project tugas Anda"},
+ {id:"absen",icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3.5"/></svg>',label:"Absen Saya",sub:"Masuk / pindah project / pulang untuk akun Anda sendiri"},
+ {id:"riwayat",icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 2.6-6.4L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3.5 2"/></svg>',label:"Riwayat",sub:"Riwayat absensi Anda sendiri"},
+ {id:"gaji-saya",icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="2.5"/><path d="M3 10h18M7 15h4"/></svg>',label:"Gaji Saya",sub:"Slip gaji dan kasbon Anda sendiri"},
+ {id:"pengajuan-saya",icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.5 5.1 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.5-6.9A2 2 0 0 0 16.7 4H7.3a2 2 0 0 0-1.8 1.1z"/></svg>',label:"Pengajuan",sub:"Ajukan izin, sakit, cuti, atau lembur"}];
 let NAV=ADMIN_NAV;
 let view="dashboard";
 function renderNav(){
@@ -614,7 +697,7 @@ function renderNav(){
   if(chip&&currentUser)chip.textContent=roleLabel(currentUser.role).toUpperCase()+" · "+currentUser.name;
   const side=document.getElementById("sideUser");
   if(side&&currentUser)side.innerHTML="<b style='color:#fff'>"+esc(currentUser.name)+"</b><br>@"+esc(currentUser.username)+" · "+roleLabel(currentUser.role)+"<br>";
-  document.getElementById("sideNav").innerHTML=NAV.map(n=>`<button class="navbtn ${view===n.id?"active":""}" data-nav="${n.id}"><span>${n.icon}</span>${n.label}</button>`).join("");
+  document.getElementById("sideNav").innerHTML=NAV.map(n=>`<button class="navbtn ${view===n.id?"active":""}" data-nav="${n.id}"><span class="ic">${n.icon}</span><span class="lb">${n.label}</span></button>`).join("");
   document.getElementById("bottomNav").innerHTML=NAV.map(n=>`<button class="${view===n.id?"active":""}" data-nav="${n.id}"><span class="ic">${n.icon}</span>${n.label.split(" ")[0]}</button>`).join("");
   document.querySelectorAll("[data-nav]").forEach(b=>b.onclick=()=>{view=b.dataset.nav;render()});
 }
@@ -1257,6 +1340,27 @@ document.getElementById("logoutBtnTop").onclick=doLogout;
       navigator.serviceWorker.register("sw.js").catch(function(){/* offline tidak tersedia, aplikasi tetap jalan online */});
     });
   }
+})();
+</script>
+<script>
+/* HADIRKU-GLASS-v1: sidebar collapse desktop + drawer HP */
+(function(){
+  var aside=document.querySelector('aside');
+  var overlay=document.createElement('div');overlay.id='drawerOverlay';document.body.appendChild(overlay);
+  var collapse=document.createElement('button');collapse.id='collapseBtn';collapse.type='button';
+  collapse.setAttribute('aria-label','Ciutkan / lebarkan sidebar');
+  collapse.innerHTML='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>';
+  aside.insertBefore(collapse,aside.firstChild);
+  if(localStorage.getItem('hadirku-side-collapsed')==='1')document.body.classList.add('side-collapsed');
+  collapse.onclick=function(){var on=document.body.classList.toggle('side-collapsed');try{localStorage.setItem('hadirku-side-collapsed',on?'1':'0')}catch(e){}};
+  var burger=document.createElement('button');burger.id='burgerBtn';burger.type='button';
+  burger.setAttribute('aria-label','Buka menu');
+  burger.innerHTML='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>';
+  var topbar=document.querySelector('.topbar');
+  topbar.insertBefore(burger,topbar.firstChild);
+  burger.onclick=function(){document.body.classList.toggle('drawer-open')};
+  overlay.onclick=function(){document.body.classList.remove('drawer-open')};
+  document.getElementById('sideNav').addEventListener('click',function(){document.body.classList.remove('drawer-open')});
 })();
 </script>
 </body>
