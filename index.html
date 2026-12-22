@@ -447,13 +447,18 @@ function loginError(msg){
 async function backendLogin(){
   const u=username.value.trim().toLowerCase();
   if(registerMode){
-    const code=document.getElementById("inviteCode").value.trim();
+    const code=document.getElementById("inviteCode").value.trim().toUpperCase();
     if(!/^[a-z0-9._]{3,30}$/.test(u))return loginError("Username 3–30 karakter: huruf kecil, angka, titik, atau underscore.");
     if(password.value.length<6)return loginError("Password minimal 6 karakter.");
     if(!code)return loginError("Kode undangan wajib diisi.");
     const {data,error}=await sb.auth.signUp({email:authEmail(u),password:password.value});
     if(error)return loginError("Pendaftaran gagal: "+error.message);
-    if(!data.session)return loginError("Pendaftaran butuh konfirmasi email. Admin: matikan 'Confirm email' di Supabase Authentication, lalu coba lagi.");
+    if(!data.session){
+      // Username mungkin sudah terdaftar dari percobaan sebelumnya yang
+      // klaim kodenya gagal: masuk dengan password yang sama, lalu klaim.
+      const {error:siErr}=await sb.auth.signInWithPassword({email:authEmail(u),password:password.value});
+      if(siErr)return loginError("Pendaftaran butuh konfirmasi email, atau username sudah terdaftar dengan password lain. Admin: matikan 'Confirm email' di Supabase Authentication, lalu coba lagi.");
+    }
     const {error:claimErr}=await sb.rpc("claim_invite",{invite_code:code});
     if(claimErr){await sb.auth.signOut();return loginError("Kode undangan ditolak: "+claimErr.message)}
   }else{
