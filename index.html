@@ -175,6 +175,23 @@ body.side-collapsed #collapseBtn{transform:rotate(180deg);align-self:center}
  .bottomnav button.active .lb{display:inline;animation:rise .3s ease both}
  .bottomnav button.active .ic{animation:hop .45s cubic-bezier(.34,1.56,.64,1)}
 }
+
+/* HADIRKU-GLASS-v1 login: pola liquid swap reel ketiga (panel wave biru, orbs melayang, form geser) */
+#loginPage{position:relative;overflow:hidden}
+#loginPage::before,#loginPage::after{content:"";position:absolute;border-radius:50%;background:radial-gradient(circle at 32% 28%,#7dd3fc,#2563eb 55%,#1e3a8a);box-shadow:inset -18px -22px 44px rgba(4,10,24,.45),0 30px 60px rgba(37,99,235,.45);animation:orbFloat 7s ease-in-out infinite}
+#loginPage::before{width:190px;height:190px;left:4%;bottom:8%}
+#loginPage::after{width:96px;height:96px;left:calc(4% + 150px);bottom:5%;animation-delay:-3s}
+@keyframes orbFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-16px)}}
+.login-wrap{position:relative;z-index:1;animation:rise .55s cubic-bezier(.22,.9,.32,1) both}
+.login-brand{position:relative;border-radius:0 46% 54% 0/0 38% 62% 0;background:linear-gradient(160deg,rgba(2,132,199,.85),rgba(37,99,235,.78) 55%,rgba(124,58,237,.72));transition:border-radius .7s cubic-bezier(.4,0,.2,1),background .7s ease;overflow:hidden}
+.login-brand::after{content:"";position:absolute;width:220px;height:220px;border-radius:50%;right:-90px;bottom:-90px;background:radial-gradient(circle at 32% 28%,rgba(125,211,252,.9),rgba(37,99,235,.55) 60%,transparent 72%);animation:orbFloat 8s ease-in-out infinite}
+.login-form{transition:transform .55s cubic-bezier(.4,0,.2,1),opacity .4s ease}
+.login-form input{border-radius:999px;padding:12px 18px}
+.login-form .btn{border-radius:999px}
+body.login-swap .login-brand{border-radius:46% 0 0 54%/38% 0 0 62%;background:linear-gradient(200deg,rgba(124,58,237,.85),rgba(37,99,235,.78) 55%,rgba(2,132,199,.8))}
+body.login-swap .login-form{animation:formSwap .55s cubic-bezier(.4,0,.2,1)}
+@keyframes formSwap{0%{transform:translateX(26px);opacity:.35}100%{transform:none;opacity:1}}
+@media(max-width:900px){.login-brand{border-radius:0 0 46% 54%/0 0 12% 14%;padding-bottom:56px}body.login-swap .login-brand{border-radius:0 0 54% 46%/0 0 14% 12%}#loginPage::before{width:110px;height:110px}#loginPage::after{width:60px;height:60px;left:calc(4% + 88px)}}
 </style>
 </head>
 <body>
@@ -1378,5 +1395,9 @@ document.getElementById("logoutBtnTop").onclick=doLogout;
   document.getElementById('sideNav').addEventListener('click',function(){document.body.classList.remove('drawer-open')});
 })();
 </script>
+
+<script>
+/* HADIRKU-GLASS-v1 login swap animation hook (fungsi login tidak diubah) */
+(function(){var t=document.getElementById('toggleRegister');if(t)t.addEventListener('click',function(){document.body.classList.toggle('login-swap')});})();
+</script>
 </body>
-</html>
