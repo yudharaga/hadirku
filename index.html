@@ -247,6 +247,8 @@ function normalizeData(){
   if(!Array.isArray(S.cash))S.cash=[];
 }
 normalizeData();
+let myProfile=null,baselineRows=null,baselineSettings=null,baselineProfiles=null;
+let syncTimer=null,syncing=false,registerMode=false;
 function save(){try{localStorage.setItem(LS_KEY,JSON.stringify(S))}catch(e){}
   if(typeof scheduleSync==="function")scheduleSync()}
 save();
@@ -297,8 +299,6 @@ const profileToUser=p=>({id:p.local_id,name:p.name,username:p.username,role:p.ro
 
 const sb=BACKEND_MODE?window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY):null;
 const authEmail=u=>String(u||"").trim().toLowerCase()+"@"+AUTH_EMAIL_DOMAIN;
-let myProfile=null,baselineRows=null,baselineSettings=null,baselineProfiles=null;
-let syncTimer=null,syncing=false,registerMode=false;
 const QUEUE_KEY="hadirku-sync-queue-v1";
 const loadQueue=()=>{try{return JSON.parse(localStorage.getItem(QUEUE_KEY))||{username:null,ops:[]}}catch(e){return{username:null,ops:[]}}};
 const storeQueue=q=>{try{localStorage.setItem(QUEUE_KEY,JSON.stringify(q))}catch(e){}};
