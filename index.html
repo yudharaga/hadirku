@@ -459,7 +459,7 @@ async function backendLogin(){
       const {error:siErr}=await sb.auth.signInWithPassword({email:authEmail(u),password:password.value});
       if(siErr)return loginError("Pendaftaran butuh konfirmasi email, atau username sudah terdaftar dengan password lain. Admin: matikan 'Confirm email' di Supabase Authentication, lalu coba lagi.");
     }
-    const {error:claimErr}=await sb.rpc("claim_invite",{invite_code:code});
+    const {error:claimErr}=await sb.rpc("claim_invite",{p_code:code});
     if(claimErr){await sb.auth.signOut();return loginError("Kode undangan ditolak: "+claimErr.message)}
   }else{
     const {error}=await sb.auth.signInWithPassword({email:authEmail(u),password:password.value});
