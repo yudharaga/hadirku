@@ -1,0 +1,112 @@
+// Uji logika murni mapping state <-> baris Supabase + diff sinkronisasi.
+// Jalankan: node test/sync-core.test.js   (dari folder hadirku-backend)
+const fs = require("fs"), path = require("path"), assert = require("assert");
+const html = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
+const core = html.match(/\/\* SYNC-CORE-START[\s\S]*?\/\* SYNC-CORE-END \*\//)[0];
+const vm = require("vm");
+const { SYNC_COLLECTIONS, stateToRows, rowsToCollections, diffRows, profileToUser } =
+  vm.runInNewContext(core + ";({SYNC_COLLECTIONS,stateToRows,rowsToCollections,diffRows,profileToUser})");
+
+const COMPANY = "11111111-1111-4111-8111-111111111111";
+const S = {
+  projects: [{ id: 1, name: "Kantor", lat: -8.67, lng: 115.2, radiusM: 200, budgetIdr: 15000000 }],
+  employees: [{ id: 4, name: "Putu", position: "Helper", wageType: "harian", wageIdr: 130000, projectId: 1, shiftStart: "09:00", shiftEnd: "18:00" }],
+  attendance: [{ id: 10, employeeId: 4, type: "masuk", status: "diterima", dateKey: "2026-12-22", time: "08:55", projectId: 1, distanceM: 40, face: 96.8 }],
+  cash: [{ id: 3, employeeId: 4, kind: "kasbon", amountIdr: 150000, note: "transport", dateKey: "2026-12-20" }],
+  overtime: [{ id: 2, employeeId: 4, minutes: 120, dateKey: "2026-12-21", note: "lembur", requestId: 7 }],
+  payments: [{ employeeId: 4, period: "2026-12", label: "22 Des" }],
+  requests: [{ id: 7, employeeId: 4, type: "lembur", minutes: 120, dateKey: "2026-12-21", note: "", status: "disetujui" }],
+  users: [{ id: 2, name: "Putu", username: "putu", password: "RAHASIA", role: "karyawan", employeeId: 4, active: true }],
+};
+
+// 1. Mapping baris: employee_id untuk RLS, kolom anti-dobel attendance, id sintetis payments
+const rows = stateToRows(S, COMPANY);
+assert.strictEqual(rows.projects[0].employee_id, null);
+assert.strictEqual(rows.employees[0].employee_id, 4, "baris employee milik dirinya sendiri");
+assert.strictEqual(rows.attendance[0].employee_id, 4);
+assert.strictEqual(rows.attendance[0].date_key, "2026-12-22");
+assert.strictEqual(rows.attendance[0].type, "masuk");
+assert.strictEqual(rows.attendance[0].status, "diterima");
+assert.strictEqual(rows.payments[0].id, 4 * 1000000 + 202612);
+assert.strictEqual(rows.payments[0].period, "2026-12");
+assert.ok(!("id" in rows.payments[0].data), "payments di aplikasi tidak punya id");
+
+// 2. Password tidak pernah ikut ke baris mana pun
+assert.ok(!JSON.stringify(rows).includes("RAHASIA"), "password bocor ke payload server");
+
+// 3. Round-trip baris -> koleksi sama dengan state awal (tanpa users)
+const back = rowsToCollections(rows);
+for (const c of SYNC_COLLECTIONS) assert.strictEqual(JSON.stringify(back[c]), JSON.stringify(S[c]), "round-trip " + c);
+
+// 4. Diff: tambah = insert, ubah = update, hapus = delete, sama = kosong
+const S2 = JSON.parse(JSON.stringify(S));
+S2.cash.push({ id: 4, employeeId: 4, kind: "potongan", amountIdr: 50000, note: "", dateKey: "2026-12-22" });
+S2.attendance[0].status = "terlambat";
+S2.requests = [];
+const rows2 = stateToRows(S2, COMPANY);
+assert.strictEqual(JSON.stringify(diffRows(rows.cash, rows2.cash).inserts.map(r => r.id)), JSON.stringify([4]));
+assert.strictEqual(JSON.stringify(diffRows(rows.attendance, rows2.attendance).updates.map(r => r.id)), JSON.stringify([10]));
+assert.strictEqual(JSON.stringify(diffRows(rows.requests, rows2.requests).deletes), JSON.stringify([7]));
+const none = diffRows(rows.projects, rows2.projects);
+assert.strictEqual(JSON.stringify([none.inserts.length, none.updates.length, none.deletes.length]), JSON.stringify([0, 0, 0]));
+
+// 5. Profil server -> user aplikasi (tanpa password)
+const u = profileToUser({ id: "uuid-1", local_id: 5, name: "Sari", username: "sari", role: "admin", employee_id: null, active: true });
+assert.strictEqual(JSON.stringify(u), JSON.stringify({ id: 5, name: "Sari", username: "sari", role: "admin", employeeId: null, active: true, profileId: "uuid-1" }));
+
+console.log("SEMUA TES LULUS (mapping, anti-bocor password, round-trip, diff, profil)");
+
+// 6. Cascade hapus pekerja + prune log yatim (HADIRKU-CASCADE-DELETE-v1)
+const core2 = vm.runInNewContext(core + ";({cascadeDeleteEmployee,pruneOrphanLogs})");
+const S3 = JSON.parse(JSON.stringify(S));
+S3.employees.push({ id: 5, name: "Budi", position: "Mandor", wageType: "harian", wageIdr: 250000, projectId: 1, shiftStart: "08:00", shiftEnd: "17:00" });
+S3.attendance.push({ id: 11, employeeId: 5, type: "masuk", status: "diterima", dateKey: "2026-12-23", time: "07:52", projectId: 1, distanceM: 48, face: 96.8 });
+S3.cash.push({ id: 4, employeeId: 5, kind: "kasbon", amountIdr: 50000, note: "", dateKey: "2026-12-23" });
+S3.payments.push({ employeeId: 5, period: "2026-12", label: "23 Des" });
+S3.users.push({ id: 3, name: "Admin", username: "admin", role: "admin", employeeId: 5, active: true });
+const counts = core2.cascadeDeleteEmployee(S3, 4);
+assert.strictEqual(S3.employees.length, 1, "pekerja lain tetap");
+assert.strictEqual(S3.attendance.length, 1, "absensi pekerja terhapus hilang, yang lain tetap");
+assert.strictEqual(S3.cash.length, 1); assert.strictEqual(S3.overtime.length, 0);
+assert.strictEqual(S3.payments.length, 1); assert.strictEqual(S3.requests.length, 0);
+assert.strictEqual(S3.users.length, 1, "akun karyawan terhubung ikut terhapus");
+assert.strictEqual(counts.attendance, 1); assert.strictEqual(counts.users, 1);
+core2.cascadeDeleteEmployee(S3, 5);
+assert.strictEqual(S3.employees.length, 0, "hapus semua pekerja = kosong");
+assert.strictEqual(S3.attendance.length + S3.cash.length + S3.payments.length, 0, "semua log bersih");
+assert.strictEqual(S3.users.length, 1, "akun admin tidak ikut terhapus");
+assert.strictEqual(S3.users[0].employeeId, null, "tautan admin dilepas");
+// Log yatim pekerja yang sudah terhapus sebelumnya (skenario screenshot Yudha)
+const S4 = { employees: [], users: [{ id: 1, name: "Admin", username: "admin", role: "admin", employeeId: null, active: true },
+  { id: 9, name: "Hantu", username: "hantu", role: "karyawan", employeeId: 99, active: true }],
+  attendance: [{ id: 1, employeeId: 99 }, { id: 2, employeeId: 98 }, { id: 3, employeeId: 97 }],
+  requests: [{ id: 1, employeeId: 99 }], cash: [{ id: 1, employeeId: 99 }],
+  overtime: [], payments: [{ employeeId: 99, period: "2026-12" }] };
+const pruned = core2.pruneOrphanLogs(S4);
+assert.strictEqual(pruned.total, 7, "3 absensi + 1 pengajuan + 1 kasbon + 1 pembayaran + 1 akun yatim");
+assert.strictEqual(S4.attendance.length, 0); assert.strictEqual(S4.users.length, 1);
+console.log("SEMUA TES CASCADE LULUS (hapus 1 pekerja, hapus semua, prune log yatim)");
+
+// 7. Wajah + GPS (HADIRKU-FACE-v1): jarak descriptor, EAR kedip, haversine,
+//    template ikut terhapus saat pekerja dihapus (cascade).
+const core3 = vm.runInNewContext(core + ";({faceDistance,faceSimilarity,haversineM,eyeAspectRatio,cascadeDeleteEmployee})");
+const descA = Array.from({length:128},(_,i)=>Math.sin(i)*0.1);
+const descSame = descA.map(x=>x+0.001);
+const descDiff = Array.from({length:128},(_,i)=>Math.cos(i)*0.3);
+assert.ok(core3.faceDistance(descA,descSame) < 0.55, "wajah sama harus di bawah ambang 0,55");
+assert.ok(core3.faceDistance(descA,descDiff) > 0.55, "wajah beda harus di atas ambang 0,55");
+assert.strictEqual(core3.faceDistance(descA,null), Infinity);
+assert.ok(core3.faceSimilarity(0.35) > core3.faceSimilarity(0.8));
+const eyeOpen=[{x:0,y:0},{x:2,y:-3},{x:6,y:-3},{x:10,y:0},{x:6,y:3},{x:2,y:3}];
+const eyeClosed=[{x:0,y:0},{x:2,y:-0.4},{x:6,y:-0.4},{x:10,y:0},{x:6,y:0.4},{x:2,y:0.4}];
+assert.ok(core3.eyeAspectRatio(eyeOpen) > 0.26, "mata terbuka EAR tinggi");
+assert.ok(core3.eyeAspectRatio(eyeClosed) < 0.2, "mata terpejam EAR rendah (kedip)");
+assert.strictEqual(core3.haversineM(-8.65555,115.15765,-8.65555,115.15765), 0, "titik sama jarak 0");
+const dSanur = core3.haversineM(-8.65555,115.15765,-8.67324,115.20338);
+assert.ok(dSanur > 4000 && dSanur < 7000, "jarak antar project masuk akal: "+dSanur);
+const S5 = { employees:[{id:4,name:"Putu",faceTemplate:descA},{id:5,name:"Budi",faceTemplate:descDiff}],
+  attendance:[],requests:[],cash:[],overtime:[],payments:[],users:[] };
+core3.cascadeDeleteEmployee(S5,4);
+assert.strictEqual(S5.employees.length,1);
+assert.strictEqual(S5.employees[0].id,5); assert.ok(!JSON.stringify(S5).includes("Putu"), "pekerja + template wajahnya ikut hilang");
+console.log("SEMUA TES LULUS (termasuk wajah: jarak, kedip EAR, GPS haversine, cascade template)");
