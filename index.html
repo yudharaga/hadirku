@@ -3,14 +3,14 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>HadirKu — Absensi, Project & Payroll</title>
-<meta name="description" content="HadirKu: absensi wajah dan GPS, master project, biaya tenaga, gaji, kasbon, dan slip gaji.">
-<!-- HADIRKU-KARYAWAN-HOME-v1 · HADIRKU-PRESENSI-LINGKARAN-v1 · HADIRKU-GPS-FIX-v1 · HADIRKU-SIMPLE-LOGIN-v1 · HADIRKU-FACE-v1 · HADIRKU-CASCADE-DELETE-v1 · HADIRKU-NAV-FIX-v1 · HADIRKU-LOGIN-CLEAN-v1 · HADIRKU-GLASS-v1 · HADIRKU-PROJECT-PAYROLL-v1 · HADIRKU-PWA-v4 · HADIRKU-CLEAN-LABEL-v1 · HADIRKU-NO-PRICE-v1 -->
+<title>Absen TKU — Absensi, Project & Payroll</title>
+<meta name="description" content="Absen TKU: absensi wajah dan GPS, master project, biaya tenaga, gaji, kasbon, dan slip gaji.">
+<!-- ABSEN-TKU-RENAME-v1 · HADIRKU-KARYAWAN-HOME-v1 · HADIRKU-PRESENSI-LINGKARAN-v1 · HADIRKU-GPS-FIX-v1 · HADIRKU-SIMPLE-LOGIN-v1 · HADIRKU-FACE-v1 · HADIRKU-CASCADE-DELETE-v1 · HADIRKU-NAV-FIX-v1 · HADIRKU-LOGIN-CLEAN-v1 · HADIRKU-GLASS-v1 · HADIRKU-PROJECT-PAYROLL-v1 · HADIRKU-PWA-v4 · HADIRKU-CLEAN-LABEL-v1 · HADIRKU-NO-PRICE-v1 -->
 <meta name="theme-color" content="#0b2a4a">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="HadirKu">
+<meta name="apple-mobile-web-app-title" content="Absen TKU">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -275,14 +275,14 @@ body.side-collapsed #logoutBtn .lb,body.side-collapsed #changePwBtn .lb{display:
 <div id="loginPage">
   <div class="login-wrap">
     <div class="login-brand">
-      <div class="logo">Hadir<span>Ku</span></div>
+      <div class="logo">Absen <span>TKU</span></div>
     </div>
     <form class="login-form" id="loginForm">
-      <h1>Masuk HadirKu</h1>
+      <h1>Masuk Absen TKU</h1>
       <div><label class="lab" for="username">Username</label><input type="text" id="username" autocomplete="username" placeholder="username"></div>
       <div><label class="lab" for="password">Password</label><input type="password" id="password" autocomplete="current-password" placeholder="••••••••"></div>
       <div class="err hidden" id="loginErr">Username atau password salah, atau akun tidak aktif. Periksa kembali.</div>
-      <button class="btn" type="submit" id="loginSubmit" style="padding:14px">Masuk HadirKu</button>
+      <button class="btn" type="submit" id="loginSubmit" style="padding:14px">Masuk Absen TKU</button>
       <div class="install-box" id="installBox">
         <button type="button" class="btn ghost small" id="installBtn">Pasang di HP</button>
         <div class="hidden" id="installHelp">
@@ -291,7 +291,7 @@ body.side-collapsed #logoutBtn .lb,body.side-collapsed #changePwBtn .lb{display:
             <li>Buka halaman ini di <b>Chrome</b> HP.</li>
             <li>Ketuk menu <b>⋮</b> di kanan atas.</li>
             <li>Pilih <b>“Tambahkan ke layar utama”</b> / <b>“Instal aplikasi”</b>.</li>
-            <li>Ketuk <b>Pasang / Tambah</b> — ikon HadirKu muncul di layar utama.</li>
+            <li>Ketuk <b>Pasang / Tambah</b> — ikon Absen TKU muncul di layar utama.</li>
           </ol>
           <span class="muted">Di iPhone (Safari): tombol Bagikan → “Tambahkan ke Layar Utama”.</span>
         </div>
@@ -303,7 +303,7 @@ body.side-collapsed #logoutBtn .lb,body.side-collapsed #changePwBtn .lb{display:
 <!-- ============ APP ============ -->
 <div id="app">
   <aside>
-    <div class="logo">Hadir<span>Ku</span></div>
+    <div class="logo">Absen <span>TKU</span></div>
     <div class="sub">Absensi · Project · Payroll</div>
     <div id="sideNav"></div>
     <div class="foot"><div class="side-account" id="sideAccount" title="Akun yang terhubung">
@@ -319,7 +319,7 @@ body.side-collapsed #logoutBtn .lb,body.side-collapsed #changePwBtn .lb{display:
   <main>
     <div class="topbar">
       <div><h2 id="pageTitle">Dashboard</h2><div class="muted small" id="pageSub"></div></div>
-      <div class="row noprint"><span class="badge" id="currentUserChip">HADIRKU</span><span class="badge hidden" id="syncStatus"></span><span class="clock" id="clock"></span><button class="btn ghost small" id="logoutBtnTop">Keluar</button></div>
+      <div class="row noprint"><span class="badge" id="currentUserChip">ABSEN TKU</span><span class="badge hidden" id="syncStatus"></span><span class="clock" id="clock"></span><button class="btn ghost small" id="logoutBtnTop">Keluar</button></div>
     </div>
     <div id="view"></div>
   </main>
@@ -397,7 +397,7 @@ function seed(){
     overtime:[{id:1,employeeId:2,minutes:120,dateKey:off(1),note:"Lembur pasang unit tambahan — disetujui "}],
     payments:[],settings:{companyName:"CV Tunas Karya Utama",leaveQuotaDays:12,monthWorkdays:25,overtimeMultiplier:1.5,halfDayNetMin:240,breakMin:60,faceRequired:true,faceThreshold:0.55},
     users:[
-      {id:1,name:"Admin HadirKu",username:"admin",password:"admin123",role:"admin",employeeId:null,active:true,builtin:true},
+      {id:1,name:"Admin Absen TKU",username:"admin",password:"admin123",role:"admin",employeeId:null,active:true,builtin:true},
       {id:2,name:"Putu Eka Saputra",username:"putu",password:"putu123",role:"karyawan",employeeId:4,active:true}],
     nextUser:3,requests:[],nextReq:1};
 }
@@ -416,11 +416,11 @@ function normalizeData(){
   }
   if(!Array.isArray(S.users)||!S.users.length){
     S.users=[
-      {id:1,name:"Admin HadirKu",username:"admin",password:"admin123",role:"admin",employeeId:null,active:true,builtin:true},
+      {id:1,name:"Admin Absen TKU",username:"admin",password:"admin123",role:"admin",employeeId:null,active:true,builtin:true},
       {id:2,name:"Putu Eka Saputra",username:"putu",password:"putu123",role:"karyawan",employeeId:4,active:true}];
   }
   S.users.forEach(u=>{u.username=String(u.username||"").toLowerCase();u.role=u.role==="admin"?"admin":"karyawan";u.active=u.active!==false});
-  if(!S.users.some(u=>u.role==="admin"&&u.active))S.users.unshift({id:0,name:"Admin HadirKu",username:"admin",password:"admin123",role:"admin",employeeId:null,active:true,builtin:true});
+  if(!S.users.some(u=>u.role==="admin"&&u.active))S.users.unshift({id:0,name:"Admin Absen TKU",username:"admin",password:"admin123",role:"admin",employeeId:null,active:true,builtin:true});
   S.nextUser=Math.max(S.nextUser||1,...S.users.map(u=>u.id+1));
   if(!Array.isArray(S.requests))S.requests=[];
   S.nextReq=Math.max(S.nextReq||1,...S.requests.map(r=>r.id+1),1);
@@ -770,7 +770,7 @@ async function backendUserSubmit(err){
   if(!name)return err("Nama wajib diisi.");
   if(!/^[a-z0-9._]{3,30}$/.test(uname))return err("Username 3–30 karakter: huruf kecil, angka, titik, atau underscore.");
   if(S.users.some(u=>u.username===uname&&u.id!==id))return err("Username sudah dipakai user lain.");
-  const initialPassword=ufPassword.value||("Hadirku-"+Math.random().toString(36).slice(2,8).toUpperCase());
+  const initialPassword=ufPassword.value||("AbsenTKU-"+Math.random().toString(36).slice(2,8).toUpperCase());
   if(!existing&&initialPassword.length<6)return err("Password awal minimal 6 karakter, atau kosongkan agar dibuatkan otomatis.");
   let employeeId=null,createdEmployeeId=null;
   if(role==="karyawan"){
@@ -798,7 +798,7 @@ async function backendUserSubmit(err){
       save();collectAndQueue();await flushQueue();
     }
   };
-  const code="HADIRKU-"+Math.random().toString(36).slice(2,8).toUpperCase()
+  const code="ABSENTKU-"+Math.random().toString(36).slice(2,8).toUpperCase()
              +"-"+Math.random().toString(36).slice(2,6).toUpperCase();
   const {error:invErr}=await sb.from("invites").insert({company_id:myProfile.company_id,code,
     username:uname,name,role,employee_id:employeeId});
@@ -827,7 +827,7 @@ async function backendUserSubmit(err){
     if(claimErr){
       await cleanupInvite();await rollbackEmployee();
       return err(/sudah punya profil/i.test(claimErr.message)
-        ?"Username @"+uname+" sudah punya akun HadirKu. Pakai username lain."
+        ?"Username @"+uname+" sudah punya akun Absen TKU. Pakai username lain."
         :"Gagal menghubungkan akun @"+uname+": "+claimErr.message);
     }
   }finally{
@@ -908,7 +908,7 @@ function projectCosts(per){
 }
 function slipText(r,per){
   const alloc=Object.entries(r.byProj).map(([id,v])=>"- "+(proj(+id)?.name||"-")+": "+rp(v)).join("\n");
-  return ["SLIP GAJI HADIRKU","Nama: "+r.employee.name+" ("+r.employee.position+")","Periode: "+per,
+  return ["SLIP GAJI ABSEN TKU","Nama: "+r.employee.name+" ("+r.employee.position+")","Periode: "+per,
     "Hari kerja: "+r.fullDays+" hari penuh + "+r.halfDays+" setengah hari",
     "Jam bersih: "+(r.netMin/60).toFixed(1).replace(".",",")+" jam (istirahat "+S.settings.breakMin+" menit bila kerja > 5 jam)",
     "Upah pokok: "+rp(r.grossPay),
@@ -1058,7 +1058,7 @@ function openFaceScan(opts){
     <div class="face-circle" id="faceCircle"><video id="faceVideo" autoplay muted playsinline></video></div>
     <div class="face-live-status" id="faceStatus">Menyiapkan kamera & model wajah…</div>
     <div class="face-info-card">
-      <div class="fic-title">${esc(pr?pr.name:(e.position||"HadirKu"))}</div>
+      <div class="fic-title">${esc(pr?pr.name:(e.position||"Absen TKU"))}</div>
       <div class="fic-row">${icoCal}<span>${esc(todayLong)} (${esc(e.shiftStart||"08:00")}–${esc(e.shiftEnd||"17:00")})</span></div>
       <div class="fic-row">${icoPin}<span>${esc(pr?(pr.address||pr.name):"-")}${pr?" · radius "+pr.radiusM+" m":""}</span></div>
     </div>
@@ -1595,7 +1595,7 @@ function vGaji(){
 function bindGaji(){
   document.getElementById("gajiMonth").onchange=e=>{if(e.target.value){gajiPeriod=e.target.value;render()}};
   const rows=payroll(gajiPeriod);
-  document.getElementById("gajiExcel").onclick=()=>exportExcel("Rekap Gaji HadirKu "+gajiPeriod,
+  document.getElementById("gajiExcel").onclick=()=>exportExcel("Rekap Gaji Absen TKU "+gajiPeriod,
     ["Nama","Posisi","Upah","Hari Penuh","Setengah Hari","Jam Bersih","Upah Pokok","Lembur (jam)","Upah Lembur","Kasbon","Potongan","Total Diterima","Status"],
     rows.map(r=>[r.employee.name,r.employee.position,r.employee.wageIdr+"/"+r.employee.wageType,r.fullDays,r.halfDays,+(r.netMin/60).toFixed(1),Math.round(r.grossPay),+(r.otMin/60).toFixed(1),Math.round(r.otPay),r.kasbon,r.potongan,Math.round(r.netPay),r.paid?"Terbayar (terkunci)":"Belum dibayar"]),
     "rekap-gaji-"+gajiPeriod+".xls");
@@ -1644,7 +1644,7 @@ function bindRekap(){
   document.getElementById("rekapMonthIn").onchange=e=>{if(e.target.value){rekapMonth=e.target.value;render()}};
   document.getElementById("rekapExcel").onclick=()=>{
     const rows=S.attendance.filter(a=>a.dateKey.startsWith(rekapMonth)&&emp(a.employeeId)).sort((a,b)=>a.dateKey.localeCompare(b.dateKey)||a.id-b.id);
-    exportExcel("Rekap Absensi HadirKu "+rekapMonth,["Tanggal","Jam","Nama","Posisi","Jenis","Project","Jarak (m)","Status"],
+    exportExcel("Rekap Absensi Absen TKU "+rekapMonth,["Tanggal","Jam","Nama","Posisi","Jenis","Project","Jarak (m)","Status"],
       rows.map(a=>{const e=empDisplay(a.employeeId);return [a.dateKey,a.time,e.name,e.position,typeLabel(a.type),proj(a.projectId)?.name||"-",a.distanceM,a.status]}),
       "rekap-absensi-"+rekapMonth+".xls");
   };
@@ -1799,7 +1799,7 @@ const myEmp=()=>emp(currentUser.employeeId);
 /* HADIRKU-KARYAWAN-HOME-v1: layout beranda karyawan seperti referensi
    Yudha (header nama+kuota cuti+zona waktu, kartu perusahaan, jadwal hari
    ini + status presensi, grid menu, ringkasan kehadiran, tombol presensi
-   besar) — tema tetap glass HadirKu. Semua fitur lama tetap terjangkau
+   besar) — tema tetap glass Absen TKU. Semua fitur lama tetap terjangkau
    lewat grid/tombol ini; tidak ada fitur yang dihilangkan. */
 const empIco={
   istirahat:'<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9h13v6a5 5 0 0 1-5 5h-3a5 5 0 0 1-5-5z"/><path d="M17 10h2a2.5 2.5 0 0 1 0 5h-2M7 3v3M11 3v3"/></svg>',
@@ -2054,7 +2054,7 @@ const VIEWS={dashboard:[vDashboard,()=>{const b=document.getElementById("resetDa
   beranda:[vBeranda,bindBeranda],jadwal:[vJadwal,bindJadwal],riwayat:[vRiwayat,()=>{}],"gaji-saya":[vGajiSaya,bindGajiSaya],"pengajuan-saya":[vPengajuanSaya,bindPengajuanSaya]};
 function render(){
   renderNav();
-  const nav=NAV.find(n=>n.id===view)||{label:view==="absen"?"Absen Saya":view==="pengajuan-saya"?"Pengajuan":"HadirKu",
+  const nav=NAV.find(n=>n.id===view)||{label:view==="absen"?"Absen Saya":view==="pengajuan-saya"?"Pengajuan":"Absen TKU",
     sub:view==="absen"?"Masuk / pindah project / pulang untuk akun Anda sendiri":"Ajukan izin, sakit, cuti, atau lembur"};
   document.getElementById("pageTitle").textContent=nav.label;
   document.getElementById("pageSub").textContent=nav.sub;
