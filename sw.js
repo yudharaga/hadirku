@@ -1,6 +1,6 @@
 /* Absen TKU PWA — service worker
    Naikkan versi cache ini tiap deploy supaya versi lama tidak terkunci. */
-const CACHE = "hadirku-pwa-v26";
+const CACHE = "hadirku-pwa-v27";
 const APP_SHELL = [
   "./",
   "./index.html",

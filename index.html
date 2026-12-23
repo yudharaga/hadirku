@@ -267,6 +267,15 @@ body.side-collapsed #logoutBtn .lb,body.side-collapsed #changePwBtn .lb{display:
  body.side-collapsed #logoutBtn,body.side-collapsed #changePwBtn{padding:11px 16px}
  body.side-collapsed #logoutBtn .lb,body.side-collapsed #changePwBtn .lb{display:inline}
 }
+
+/* ABSEN-TKU-SIDEBAR-SCROLL-v1: layar pendek/mentok — area menu scroll sendiri, logo/akun/Keluar tetap terjangkau */
+aside>*{flex:0 0 auto}
+#sideNav{flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;scrollbar-width:thin;scrollbar-color:rgba(125,211,252,.45) transparent;padding-right:3px;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+#sideNav::-webkit-scrollbar{width:5px}
+#sideNav::-webkit-scrollbar-track{background:transparent}
+#sideNav::-webkit-scrollbar-thumb{background:rgba(125,211,252,.40);border-radius:999px}
+#sideNav::-webkit-scrollbar-thumb:hover{background:rgba(125,211,252,.65)}
+aside .foot{margin-top:0}
 </style>
 </head>
 <body>
