@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Absen TKU — Absensi, Project & Payroll</title>
 <meta name="description" content="Absen TKU: absensi wajah dan GPS, master project, biaya tenaga, gaji, kasbon, dan slip gaji.">
-<!-- ABSEN-TKU-LEMBUR-OTOMATIS-v1 · ABSEN-TKU-TELAT-KARYAWAN-SINGKAT-v1 · ABSEN-TKU-POTONGAN-TELAT-v1 · ABSEN-TKU-RENAME-v1 · HADIRKU-KARYAWAN-HOME-v1 · HADIRKU-PRESENSI-LINGKARAN-v1 · HADIRKU-GPS-FIX-v1 · HADIRKU-SIMPLE-LOGIN-v1 · HADIRKU-FACE-v1 · HADIRKU-CASCADE-DELETE-v1 · HADIRKU-NAV-FIX-v1 · HADIRKU-LOGIN-CLEAN-v1 · HADIRKU-GLASS-v1 · HADIRKU-PROJECT-PAYROLL-v1 · HADIRKU-PWA-v4 · HADIRKU-CLEAN-LABEL-v1 · HADIRKU-NO-PRICE-v1 -->
+<!-- ABSEN-TKU-LEMBUR-TARIF-v2 · ABSEN-TKU-LEMBUR-OTOMATIS-v1 · ABSEN-TKU-TELAT-KARYAWAN-SINGKAT-v1 · ABSEN-TKU-POTONGAN-TELAT-v1 · ABSEN-TKU-RENAME-v1 · HADIRKU-KARYAWAN-HOME-v1 · HADIRKU-PRESENSI-LINGKARAN-v1 · HADIRKU-GPS-FIX-v1 · HADIRKU-SIMPLE-LOGIN-v1 · HADIRKU-FACE-v1 · HADIRKU-CASCADE-DELETE-v1 · HADIRKU-NAV-FIX-v1 · HADIRKU-LOGIN-CLEAN-v1 · HADIRKU-GLASS-v1 · HADIRKU-PROJECT-PAYROLL-v1 · HADIRKU-PWA-v4 · HADIRKU-CLEAN-LABEL-v1 · HADIRKU-NO-PRICE-v1 -->
 <meta name="theme-color" content="#0b2a4a">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -395,7 +395,7 @@ function seed(){
           {id:3,employeeId:1,kind:"potongan",amountIdr:50000,note:"Potongan iuran ",dateKey:off(1)}],
     nextCash:4,
     overtime:[{id:1,employeeId:2,minutes:120,dateKey:off(1),note:"Lembur pasang unit tambahan — disetujui "}],
-    payments:[],settings:{companyName:"CV Tunas Karya Utama",leaveQuotaDays:12,monthWorkdays:25,overtimeMultiplier:1.5,halfDayNetMin:240,breakMin:60,faceRequired:true,faceThreshold:0.55,lateEnabled:true,lateBlockMin:10,lateFeeIdr:20000,lateToleranceMin:0,lateEffectiveFrom:"2026-12-23",autoOvertimeEnabled:true,autoOvertimeEffectiveFrom:"2026-12-23"},
+    payments:[],settings:{companyName:"CV Tunas Karya Utama",leaveQuotaDays:12,monthWorkdays:25,overtimeRatePerHourIdr:25000,overtimeTier1Hour:"22:00",overtimeTier1Multiplier:2,overtimeTier2Hour:"00:00",overtimeTier2Multiplier:3,halfDayNetMin:240,breakMin:60,faceRequired:true,faceThreshold:0.55,lateEnabled:true,lateBlockMin:10,lateFeeIdr:20000,lateToleranceMin:0,lateEffectiveFrom:"2026-12-23",autoOvertimeEnabled:true,autoOvertimeEffectiveFrom:"2026-12-23"},
     users:[
       {id:1,name:"Admin Absen TKU",username:"admin",password:"admin123",role:"admin",employeeId:null,active:true,builtin:true},
       {id:2,name:"Putu Eka Saputra",username:"putu",password:"putu123",role:"karyawan",employeeId:4,active:true}],
@@ -405,7 +405,7 @@ let S;
 try{S=JSON.parse(localStorage.getItem(LS_KEY)||localStorage.getItem(LS_KEY_LAMA))||seed()}catch(e){S=seed()}
 function normalizeData(){
   if(typeof fixKnownProjectCoords==="function")fixKnownProjectCoords(S);
-  S.settings=Object.assign({companyName:"CV Tunas Karya Utama",leaveQuotaDays:12,monthWorkdays:25,overtimeMultiplier:1.5,halfDayNetMin:240,breakMin:60,faceRequired:true,faceThreshold:0.55,lateEnabled:true,lateBlockMin:10,lateFeeIdr:20000,lateToleranceMin:0,lateEffectiveFrom:"2026-12-23",autoOvertimeEnabled:true,autoOvertimeEffectiveFrom:"2026-12-23"},S.settings||{});
+  S.settings=Object.assign({companyName:"CV Tunas Karya Utama",leaveQuotaDays:12,monthWorkdays:25,overtimeRatePerHourIdr:25000,overtimeTier1Hour:"22:00",overtimeTier1Multiplier:2,overtimeTier2Hour:"00:00",overtimeTier2Multiplier:3,halfDayNetMin:240,breakMin:60,faceRequired:true,faceThreshold:0.55,lateEnabled:true,lateBlockMin:10,lateFeeIdr:20000,lateToleranceMin:0,lateEffectiveFrom:"2026-12-23",autoOvertimeEnabled:true,autoOvertimeEffectiveFrom:"2026-12-23"},S.settings||{});
   if(typeof BACKEND_MODE!=="undefined"&&BACKEND_MODE){
     if(!Array.isArray(S.users))S.users=[];
     if(!Array.isArray(S.requests))S.requests=[];
@@ -622,23 +622,33 @@ function lateDeductionsFor(state,period){
     .sort((x,y)=>x.dateKey.localeCompare(y.dateKey)||x.employeeId-y.employeeId);
 }
 
-/* ABSEN-TKU-LEMBUR-OTOMATIS-v1: lembur otomatis sesudah jam pulang jadwal.
-   Permintaan Yudha 23 Des 2026: jam 17:00 belum absen pulang, dari 17:00
-   sampai absen pulang aktual terhitung lembur dan otomatis tercatat di
-   gaji. Dihitung dari absensi pulang (bukan baris tersimpan) jadi
-   anti-dobel dan ikut berubah/hilang bila absensi diperbaiki/dihapus/
-   pekerja dihapus (cascade). Tarif memakai pengaturan lembur yang sudah
-   ada: upah per jam = upah harian (bulanan / hari kerja) / 8, dikali
-   pengali lembur (default 1,5x, admin bisa ubah di menu Pekerja).
-   Berlaku mulai autoOvertimeEffectiveFrom (default 23 Des 2026).
-   Bila hari yang sama sudah ada lembur manual/pengajuan disetujui,
-   lembur otomatis hari itu tidak dihitung lagi (anti-dobel). */
+/* ABSEN-TKU-LEMBUR-TARIF-v2 (menggantikan tarif v1): aturan Yudha
+   23 Des 2026 — lembur sesudah jam pulang jadwal Rp25.000 per jam
+   (menit sebagian proporsional); absen pulang LEWAT jam 22:00 total
+   lembur hari itu = 2x gaji harian; LEWAT jam 00:00 (tengah malam)
+   = 3x gaji harian. Tingkatan tertinggi yang tercapai MENGGANTIKAN
+   hitungan per jam hari itu, bukan ditambah. Gaji harian pekerja
+   bulanan = gaji bulanan / hari kerja pengaturan. Absen pulang
+   sesudah tengah malam (jam < jam shift masuk) dihitung milik hari
+   kerja sebelumnya. Dihitung dari absensi pulang (bukan baris
+   tersimpan) jadi anti-dobel dan ikut berubah/hilang bila absensi
+   diperbaiki/dihapus/pekerja dihapus (cascade). Berlaku mulai
+   autoOvertimeEffectiveFrom (default 23 Des 2026). Bila hari yang
+   sama sudah ada lembur manual/pengajuan disetujui, lembur otomatis
+   hari itu tidak dihitung lagi (anti-dobel). Admin bisa ubah tarif
+   per jam, jam ambang, dan pengali tingkatan di menu Pekerja. */
 function autoOvertimeSettings(settings){
   const st=settings||{};
-  const mult=+st.overtimeMultiplier;
+  const rate=Math.round(+st.overtimeRatePerHourIdr);
   const mdw=Math.round(+st.monthWorkdays);
+  const t1m=+st.overtimeTier1Multiplier,t2m=+st.overtimeTier2Multiplier;
+  const hour=(v,d)=>/^\d{1,2}:\d{2}$/.test(String(v||""))?v:d;
   return {enabled:st.autoOvertimeEnabled!==false,
-    multiplier:mult>0&&mult<=5?mult:1.5,
+    ratePerHourIdr:rate>=0?rate:25000,
+    tier1Hour:hour(st.overtimeTier1Hour,"22:00"),
+    tier1Multiplier:t1m>0&&t1m<=10?t1m:2,
+    tier2Hour:hour(st.overtimeTier2Hour,"00:00"),
+    tier2Multiplier:t2m>0&&t2m<=10?t2m:3,
     monthWorkdays:mdw>=1&&mdw<=31?mdw:25,
     effectiveFrom:/^\d{4}-\d{2}-\d{2}$/.test(st.autoOvertimeEffectiveFrom||"")?st.autoOvertimeEffectiveFrom:"2026-12-23"};
 }
@@ -648,27 +658,46 @@ function durationLabel(min){
   if(h)return h+" jam";
   return r+" menit";
 }
+function prevDateKey(dk){
+  const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(String(dk||""));if(!m)return dk;
+  const d=new Date(Date.UTC(+m[1],+m[2]-1,+m[3]-1));
+  return d.toISOString().slice(0,10);
+}
 function autoOvertimeForAttendance(att,employee,settings){
   if(!att||!employee||att.type!=="pulang")return null;
   if(att.status!=="diterima"&&att.status!=="terlambat")return null;
   const cfg=autoOvertimeSettings(settings);
-  if(!cfg.enabled||att.dateKey<cfg.effectiveFrom)return null;
+  if(!cfg.enabled)return null;
   const outMin=timeToMin(att.time),endMin=timeToMin(employee.shiftEnd),startMin=timeToMin(employee.shiftStart);
   if(outMin==null||endMin==null)return null;
   if(startMin!=null&&endMin<=startMin)return null; /* shift malam belum didukung */
-  const minutes=outMin-endMin;
+  /* Pulang sesudah tengah malam: jam kecil (< jam masuk) = hari
+     berikutnya, lembur milik hari kerja sebelumnya. */
+  const afterMidnight=startMin!=null&&outMin<startMin;
+  const outAbs=afterMidnight?outMin+1440:outMin;
+  const workDateKey=afterMidnight?prevDateKey(att.dateKey):att.dateKey;
+  if(workDateKey<cfg.effectiveFrom)return null;
+  const minutes=outAbs-endMin;
   if(minutes<=0)return null;
   const daily=employee.wageType==="bulanan"?(+employee.wageIdr||0)/cfg.monthWorkdays:(+employee.wageIdr||0);
-  const hourly=daily/8;
-  const amountIdr=Math.round(minutes/60*hourly*cfg.multiplier);
+  const tierAbs=h=>{let t=timeToMin(h);if(t==null)return null;if(t<=endMin)t+=1440;return t};
+  const tier1Abs=tierAbs(cfg.tier1Hour),tier2Abs=tierAbs(cfg.tier2Hour);
+  let tier=0,tierMultiplier=0,amountIdr;
+  if(tier2Abs!=null&&outAbs>tier2Abs){tier=2;tierMultiplier=cfg.tier2Multiplier}
+  else if(tier1Abs!=null&&outAbs>tier1Abs){tier=1;tierMultiplier=cfg.tier1Multiplier}
+  if(tier>0)amountIdr=Math.round(daily*tierMultiplier);
+  else amountIdr=Math.round(minutes/60*cfg.ratePerHourIdr);
   if(amountIdr<=0)return null;
+  const tierHour=tier===2?cfg.tier2Hour:cfg.tier1Hour;
   return {id:"lembur-"+att.id,attendanceId:att.id,employeeId:att.employeeId,
-    dateKey:att.dateKey,kind:"lembur_otomatis",minutes,amountIdr,
-    multiplier:cfg.multiplier,hourlyIdr:Math.round(hourly),
+    dateKey:workDateKey,kind:"lembur_otomatis",minutes,amountIdr,
+    ratePerHourIdr:cfg.ratePerHourIdr,tier,tierMultiplier,
+    dailyWageIdr:Math.round(daily),
     shiftEnd:employee.shiftEnd,time:att.time,auto:true,
     note:"Lembur "+durationLabel(minutes)+" (pulang "+att.time+", jadwal "+employee.shiftEnd+") · "+
-      durationLabel(minutes)+" × Rp"+Math.round(hourly).toLocaleString("id-ID")+"/jam × "+
-      String(cfg.multiplier).replace(".",","),
+      (tier>0?"pulang lewat "+tierHour+" = "+String(tierMultiplier).replace(".",",")+"× gaji harian Rp"+Math.round(daily).toLocaleString("id-ID")
+             :durationLabel(minutes)+" × Rp"+cfg.ratePerHourIdr.toLocaleString("id-ID")+"/jam"),
+    /* Karyawan cukup singkat: durasi + nominal, tanpa rincian. */
     shortNote:"Lembur "+durationLabel(minutes)+" · Rp"+amountIdr.toLocaleString("id-ID")};
 }
 function autoOvertimesFor(state,period){
@@ -679,17 +708,20 @@ function autoOvertimesFor(state,period){
      tidak dihitung otomatis lagi. Belum absen pulang = belum ada lembur. */
   const lastByDay=new Map();
   for(const a of state.attendance||[]){
-    if(period&&!String(a.dateKey||"").startsWith(period))continue;
     if(a.type!=="pulang"||(a.status!=="diterima"&&a.status!=="terlambat"))continue;
     if(!empById.has(a.employeeId))continue;
-    const key=a.employeeId+"|"+a.dateKey;
+    const emp=empById.get(a.employeeId);
+    const outM=timeToMin(a.time),startM=timeToMin(emp.shiftStart);
+    const workKey=(outM!=null&&startM!=null&&outM<startM)?prevDateKey(a.dateKey):a.dateKey;
+    const key=a.employeeId+"|"+workKey;
     if(manualDays.has(key))continue;
     const cur=lastByDay.get(key);
-    if(!cur||String(a.time)>String(cur.time)||(a.time===cur.time&&a.id>cur.id))lastByDay.set(key,a);
+    const absMin=x=>{const m=timeToMin(x.time);return (m!=null&&startM!=null&&m<startM)?m+1440:(m||0)};
+    if(!cur||absMin(a)>absMin(cur)||(absMin(a)===absMin(cur)&&a.id>cur.id))lastByDay.set(key,a);
   }
   return [...lastByDay.values()]
     .map(a=>autoOvertimeForAttendance(a,empById.get(a.employeeId),state.settings))
-    .filter(Boolean)
+    .filter(o=>o&&(!period||String(o.dateKey).startsWith(period)))
     .sort((x,y)=>x.dateKey.localeCompare(y.dateKey)||x.employeeId-y.employeeId);
 }
 /* SYNC-CORE-END */
@@ -825,7 +857,7 @@ async function loadFromServer(){
     baselineSettings=null;
   }else{
     S={...rowsToCollections(rowsByColl),
-       settings:Object.assign({companyName:"CV Tunas Karya Utama",leaveQuotaDays:12,monthWorkdays:25,overtimeMultiplier:1.5,halfDayNetMin:240,breakMin:60,faceRequired:true,faceThreshold:0.55,lateEnabled:true,lateBlockMin:10,lateFeeIdr:20000,lateToleranceMin:0,lateEffectiveFrom:"2026-12-23",autoOvertimeEnabled:true,autoOvertimeEffectiveFrom:"2026-12-23"},(settingsRow&&settingsRow.data)||{}),
+       settings:Object.assign({companyName:"CV Tunas Karya Utama",leaveQuotaDays:12,monthWorkdays:25,overtimeRatePerHourIdr:25000,overtimeTier1Hour:"22:00",overtimeTier1Multiplier:2,overtimeTier2Hour:"00:00",overtimeTier2Multiplier:3,halfDayNetMin:240,breakMin:60,faceRequired:true,faceThreshold:0.55,lateEnabled:true,lateBlockMin:10,lateFeeIdr:20000,lateToleranceMin:0,lateEffectiveFrom:"2026-12-23",autoOvertimeEnabled:true,autoOvertimeEffectiveFrom:"2026-12-23"},(settingsRow&&settingsRow.data)||{}),
        users:(profiles||[]).map(profileToUser)};
     baselineRows=stateToRows(S,myProfile.company_id);
     baselineSettings=JSON.stringify(S.settings);
@@ -1022,7 +1054,7 @@ function payroll(per){
     const autoOvertimes=autoOvertimesFor(S,per).filter(o=>o.employeeId===e.id);
     const otMinAuto=autoOvertimes.reduce((t,o)=>t+o.minutes,0);
     const otMin=otMinManual+otMinAuto;
-    const otPay=(otMinManual/60)*(dailyWage(e)/8)*autoOvertimeSettings(S.settings).multiplier
+    const otPay=(otMinManual/60)*autoOvertimeSettings(S.settings).ratePerHourIdr
       +autoOvertimes.reduce((t,o)=>t+o.amountIdr,0);
     const cash=S.cash.filter(c=>c.employeeId===e.id&&c.dateKey.startsWith(per));
     const kasbon=cash.filter(c=>c.kind==="kasbon").reduce((t,c)=>t+c.amountIdr,0);
@@ -1675,10 +1707,14 @@ function vPekerja(){
     <div><label class="lab">Berlaku mulai tanggal</label><input type="date" id="lateFromInput" value="${lateSettings(S.settings).effectiveFrom}"></div>
   </div>
   <div class="small muted" style="margin-top:8px">Absensi sebelum tanggal berlaku tidak kena potongan. Potongan dihitung dari absensi masuk, jadi bila absensi diperbaiki atau dihapus potongannya ikut berubah/hilang dan tidak bisa dobel.</div>
-  <div class="switchrow" style="margin-top:14px"><div><b>Lembur otomatis sesudah jam pulang</b><div class="small muted">Karyawan yang absen pulang lewat jam pulang jadwalnya (cth. jadwal 17:00, pulang 19:00) otomatis terhitung lembur 2 jam dan tercatat di Gaji &amp; Kasbon. Tarif: upah per jam (upah harian ÷ 8, bulanan ÷ hari kerja ÷ 8) × pengali lembur. Bila hari yang sama sudah ada lembur dari pengajuan disetujui, lembur otomatis hari itu tidak dihitung lagi supaya tidak dobel.</div></div><button type="button" class="switch ${autoOvertimeSettings(S.settings).enabled?"on":""}" id="swAutoOt" aria-label="Lembur otomatis"></button></div>
+  <div class="switchrow" style="margin-top:14px"><div><b>Lembur otomatis sesudah jam pulang</b><div class="small muted">Karyawan yang absen pulang lewat jam pulang jadwalnya (cth. jadwal 17:00, pulang 19:00) otomatis terhitung lembur 2 jam dan tercatat di Gaji &amp; Kasbon. Tarif per jam tetap; pulang lewat ambang jam pertama total lembur hari itu jadi kelipatan gaji harian (cth. lewat 22:00 = 2× gaji harian), lewat ambang kedua (cth. 00:00) = 3× gaji harian — tingkatan tertinggi menggantikan hitungan per jam, bukan ditambah. Gaji harian pekerja bulanan = gaji bulanan ÷ hari kerja. Bila hari yang sama sudah ada lembur dari pengajuan disetujui, lembur otomatis hari itu tidak dihitung lagi supaya tidak dobel.</div></div><button type="button" class="switch ${autoOvertimeSettings(S.settings).enabled?"on":""}" id="swAutoOt" aria-label="Lembur otomatis"></button></div>
   <div class="formgrid" style="margin-top:12px">
-    <div><label class="lab">Pengali lembur (× upah per jam)</label><input type="number" id="otMultInput" min="0" max="5" step="0.25" value="${autoOvertimeSettings(S.settings).multiplier}"></div>
+    <div><label class="lab">Tarif lembur per jam (Rp)</label><input type="number" id="otRateInput" min="0" step="1000" value="${autoOvertimeSettings(S.settings).ratePerHourIdr}"></div>
     <div><label class="lab">Lembur otomatis berlaku mulai</label><input type="date" id="otFromInput" value="${autoOvertimeSettings(S.settings).effectiveFrom}"></div>
+    <div><label class="lab">Pulang lewat jam (tingkat 1)</label><input type="time" id="otTier1HourInput" value="${autoOvertimeSettings(S.settings).tier1Hour}"></div>
+    <div><label class="lab">Tingkat 1 = × gaji harian</label><input type="number" id="otTier1MultInput" min="0" max="10" step="0.5" value="${autoOvertimeSettings(S.settings).tier1Multiplier}"></div>
+    <div><label class="lab">Pulang lewat jam (tingkat 2)</label><input type="time" id="otTier2HourInput" value="${autoOvertimeSettings(S.settings).tier2Hour}"></div>
+    <div><label class="lab">Tingkat 2 = × gaji harian</label><input type="number" id="otTier2MultInput" min="0" max="10" step="0.5" value="${autoOvertimeSettings(S.settings).tier2Multiplier}"></div>
   </div>
   <div class="small muted" style="margin-top:8px">Absensi pulang sebelum tanggal berlaku tidak dihitung lembur otomatis. Belum absen pulang = belum ada lembur. Lembur dihitung dari absensi pulang, jadi bila absensi diperbaiki atau dihapus lemburnya ikut berubah/hilang.</div>
   </div></div>`;
@@ -1707,8 +1743,13 @@ function bindPekerja(){
   bindLate("lateFromInput","lateEffectiveFrom","Tanggal berlaku potongan telat");
   const swOt=document.getElementById("swAutoOt");
   if(swOt)swOt.onclick=()=>{S.settings.autoOvertimeEnabled=!autoOvertimeSettings(S.settings).enabled;save();toast("Lembur otomatis "+(S.settings.autoOvertimeEnabled?"diaktifkan":"dimatikan"));render()};
-  const otMult=document.getElementById("otMultInput");
-  if(otMult)otMult.onchange=()=>{const v=+otMult.value;if(v>0&&v<=5){S.settings.overtimeMultiplier=v;save();toast("Pengali lembur tersimpan: "+String(v).replace(".",",")+"×")}render()};
+  const bindOt=(id,key,label,parse)=>{const el=document.getElementById(id);if(!el)return;
+    el.onchange=()=>{const v=parse(el.value);if(v!=null){S.settings[key]=v;save();toast(label+" tersimpan: "+el.value)}render()}};
+  bindOt("otRateInput","overtimeRatePerHourIdr","Tarif lembur per jam",v=>{const n=Math.round(+v);return n>=0?n:null});
+  bindOt("otTier1HourInput","overtimeTier1Hour","Ambang lembur tingkat 1",v=>/^\d{1,2}:\d{2}$/.test(v)?v:null);
+  bindOt("otTier2HourInput","overtimeTier2Hour","Ambang lembur tingkat 2",v=>/^\d{1,2}:\d{2}$/.test(v)?v:null);
+  bindOt("otTier1MultInput","overtimeTier1Multiplier","Pengali lembur tingkat 1",v=>{const n=+v;return n>0&&n<=10?n:null});
+  bindOt("otTier2MultInput","overtimeTier2Multiplier","Pengali lembur tingkat 2",v=>{const n=+v;return n>0&&n<=10?n:null});
   const otFrom=document.getElementById("otFromInput");
   if(otFrom)otFrom.onchange=()=>{if(otFrom.value){S.settings.autoOvertimeEffectiveFrom=otFrom.value;save();toast("Lembur otomatis berlaku mulai "+otFrom.value)}render()};
   document.querySelectorAll("[data-editemp]").forEach(b=>b.onclick=()=>{
@@ -1748,7 +1789,7 @@ function vGaji(){
   const total=rows.reduce((t,r)=>t+r.netPay,0);
   return `
   <div class="card"><div class="spread"><div><h3 class="sec">Gaji Periode ${gajiPeriod}</h3>
-  <div class="small muted">Jam bersih &lt; 4 jam = setengah hari · istirahat 1 jam bila kerja &gt; 5 jam · lembur otomatis dari jam pulang jadwal sampai absen pulang + lembur pengajuan disetujui (${String(autoOvertimeSettings(S.settings).multiplier).replace('.',',')}× upah per jam)${autoOvertimeSettings(S.settings).enabled?"":" — lembur otomatis sedang dimatikan admin"} · upah bulanan ÷ ${S.settings.monthWorkdays} hari · telat dipotong ${rp(lateSettings(S.settings).feeIdr)} per ${lateSettings(S.settings).blockMin} menit (blok dibulatkan ke atas)${lateSettings(S.settings).enabled?"":" — sedang dimatikan admin"}.</div></div>
+  <div class="small muted">Jam bersih &lt; 4 jam = setengah hari · istirahat 1 jam bila kerja &gt; 5 jam · lembur otomatis dari jam pulang jadwal sampai absen pulang + lembur pengajuan disetujui (${rp(autoOvertimeSettings(S.settings).ratePerHourIdr)}/jam; pulang lewat ${autoOvertimeSettings(S.settings).tier1Hour} = ${String(autoOvertimeSettings(S.settings).tier1Multiplier).replace('.',',')}× gaji harian, lewat ${autoOvertimeSettings(S.settings).tier2Hour} = ${String(autoOvertimeSettings(S.settings).tier2Multiplier).replace('.',',')}× gaji harian)${autoOvertimeSettings(S.settings).enabled?"":" — lembur otomatis sedang dimatikan admin"} · upah bulanan ÷ ${S.settings.monthWorkdays} hari · telat dipotong ${rp(lateSettings(S.settings).feeIdr)} per ${lateSettings(S.settings).blockMin} menit (blok dibulatkan ke atas)${lateSettings(S.settings).enabled?"":" — sedang dimatikan admin"}.</div></div>
   <div class="row noprint"><input type="month" id="gajiMonth" value="${gajiPeriod}" style="width:auto">
   <button class="btn green small" id="gajiExcel">Excel</button><button class="btn red small" id="gajiPdf">Cetak / PDF</button></div></div>
   <div class="tblwrap" style="margin-top:12px"><table style="font-size:13px"><thead><tr><th>Pekerja</th><th>Hari</th><th>Jam bersih</th><th>Pokok</th><th>Lembur</th><th>Kasbon</th><th>Potongan lain</th><th>Potongan telat</th><th>Total diterima</th><th>Status</th><th></th></tr></thead><tbody>
