@@ -144,3 +144,40 @@ assert.strictEqual(v.creditM,250); assert.strictEqual(v.lowAccuracy,true);
 assert.strictEqual(core4.bestGpsSample([{accuracy:300},{accuracy:25},{accuracy:90}]).accuracy,25);
 assert.strictEqual(core4.bestGpsSample([]),null);
 console.log("SEMUA TES GPS LULUS (titik Mövenpick, toleransi akurasi, sampel terbaik)");
+
+// 9. Potongan telat otomatis (ABSEN-TKU-POTONGAN-TELAT-v1):
+// per 10 menit Rp20rb, blok ke atas; dihitung dari absensi (anti-dobel).
+const core5 = vm.runInNewContext(core + ";({lateSettings,lateDeductionCalc,lateDeductionForAttendance,lateDeductionsFor,cascadeDeleteEmployee})");
+const cfg = {lateEnabled:true,lateBlockMin:10,lateFeeIdr:20000,lateToleranceMin:0,lateEffectiveFrom:"2026-12-23"};
+assert.strictEqual(core5.lateDeductionCalc(0,cfg).amountIdr,0,"tepat waktu 0");
+assert.strictEqual(core5.lateDeductionCalc(-5,cfg).amountIdr,0,"datang awal 0");
+assert.strictEqual(core5.lateDeductionCalc(1,cfg).amountIdr,20000,"telat 1 mnt = 1 blok");
+assert.strictEqual(core5.lateDeductionCalc(10,cfg).amountIdr,20000,"telat 10 mnt = 1 blok");
+assert.strictEqual(core5.lateDeductionCalc(11,cfg).amountIdr,40000,"telat 11 mnt = 2 blok");
+assert.strictEqual(core5.lateDeductionCalc(25,cfg).amountIdr,60000,"telat 25 mnt = 3 blok");
+assert.strictEqual(core5.lateDeductionCalc(25,{...cfg,lateToleranceMin:5}).amountIdr,40000,"toleransi 5: 20 mnt kena = 2 blok");
+assert.strictEqual(core5.lateDeductionCalc(25,{...cfg,lateEnabled:false}).amountIdr,0,"dimatikan admin = 0");
+const empTelat={id:4,name:"Putu",shiftStart:"09:00",shiftEnd:"18:00"};
+const attTelat={id:50,employeeId:4,type:"masuk",status:"terlambat",dateKey:"2026-12-23",time:"09:25",projectId:1};
+let d=core5.lateDeductionForAttendance(attTelat,empTelat,cfg);
+assert.strictEqual(d.amountIdr,60000); assert.strictEqual(d.lateMin,25); assert.strictEqual(d.blocks,3);
+assert.ok(d.note.includes("Telat 25 menit")&&d.note.includes("3 blok"),"catatan transparan: "+d.note);
+assert.strictEqual(core5.lateDeductionForAttendance({...attTelat,time:"09:00",status:"diterima"},empTelat,cfg),null,"tepat waktu tidak ada potongan");
+assert.strictEqual(core5.lateDeductionForAttendance({...attTelat,dateKey:"2026-12-22"},empTelat,cfg),null,"sebelum tanggal berlaku tidak kena mundur");
+assert.strictEqual(core5.lateDeductionForAttendance({...attTelat,status:"ditolak_luar_radius"},empTelat,cfg),null,"ditolak tidak kena");
+assert.strictEqual(core5.lateDeductionForAttendance({...attTelat,type:"pulang"},empTelat,cfg),null,"pulang tidak kena");
+// Anti-dobel + perbaikan jam + hapus pekerja
+const S7={settings:cfg,employees:[empTelat],users:[],requests:[],cash:[],overtime:[],payments:[],
+  attendance:[attTelat,{...attTelat,id:51,time:"09:40"}]};
+let list=core5.lateDeductionsFor(S7,"2026-12");
+assert.strictEqual(list.length,1,"satu potongan per hari walau absen masuk dobel");
+assert.strictEqual(list[0].amountIdr,60000,"dari masuk paling awal 09:25");
+S7.attendance[0].time="09:05"; // absensi diperbaiki admin
+list=core5.lateDeductionsFor(S7,"2026-12");
+assert.strictEqual(list[0].amountIdr,20000,"perbaikan jam mengubah potongan, tidak dobel");
+S7.attendance=[]; // absensi dihapus
+assert.strictEqual(core5.lateDeductionsFor(S7,"2026-12").length,0,"absensi dihapus = potongan hilang");
+S7.attendance=[attTelat];
+core5.cascadeDeleteEmployee(S7,4); // pekerja dihapus
+assert.strictEqual(core5.lateDeductionsFor(S7,"2026-12").length,0,"pekerja dihapus = potongan hilang");
+console.log("SEMUA TES POTONGAN TELAT LULUS (0/1/10/11/25 mnt, toleransi, mati, anti-dobel, perbaikan, hapus)");
