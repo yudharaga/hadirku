@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Absen TKU — Absensi, Project & Payroll</title>
 <meta name="description" content="Absen TKU: absensi wajah dan GPS, master project, biaya tenaga, gaji, kasbon, dan slip gaji.">
-<!-- ABSEN-TKU-POTONGAN-TELAT-v1 · ABSEN-TKU-RENAME-v1 · HADIRKU-KARYAWAN-HOME-v1 · HADIRKU-PRESENSI-LINGKARAN-v1 · HADIRKU-GPS-FIX-v1 · HADIRKU-SIMPLE-LOGIN-v1 · HADIRKU-FACE-v1 · HADIRKU-CASCADE-DELETE-v1 · HADIRKU-NAV-FIX-v1 · HADIRKU-LOGIN-CLEAN-v1 · HADIRKU-GLASS-v1 · HADIRKU-PROJECT-PAYROLL-v1 · HADIRKU-PWA-v4 · HADIRKU-CLEAN-LABEL-v1 · HADIRKU-NO-PRICE-v1 -->
+<!-- ABSEN-TKU-LEMBUR-OTOMATIS-v1 · ABSEN-TKU-TELAT-KARYAWAN-SINGKAT-v1 · ABSEN-TKU-POTONGAN-TELAT-v1 · ABSEN-TKU-RENAME-v1 · HADIRKU-KARYAWAN-HOME-v1 · HADIRKU-PRESENSI-LINGKARAN-v1 · HADIRKU-GPS-FIX-v1 · HADIRKU-SIMPLE-LOGIN-v1 · HADIRKU-FACE-v1 · HADIRKU-CASCADE-DELETE-v1 · HADIRKU-NAV-FIX-v1 · HADIRKU-LOGIN-CLEAN-v1 · HADIRKU-GLASS-v1 · HADIRKU-PROJECT-PAYROLL-v1 · HADIRKU-PWA-v4 · HADIRKU-CLEAN-LABEL-v1 · HADIRKU-NO-PRICE-v1 -->
 <meta name="theme-color" content="#0b2a4a">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -395,7 +395,7 @@ function seed(){
           {id:3,employeeId:1,kind:"potongan",amountIdr:50000,note:"Potongan iuran ",dateKey:off(1)}],
     nextCash:4,
     overtime:[{id:1,employeeId:2,minutes:120,dateKey:off(1),note:"Lembur pasang unit tambahan — disetujui "}],
-    payments:[],settings:{companyName:"CV Tunas Karya Utama",leaveQuotaDays:12,monthWorkdays:25,overtimeMultiplier:1.5,halfDayNetMin:240,breakMin:60,faceRequired:true,faceThreshold:0.55,lateEnabled:true,lateBlockMin:10,lateFeeIdr:20000,lateToleranceMin:0,lateEffectiveFrom:"2026-12-23"},
+    payments:[],settings:{companyName:"CV Tunas Karya Utama",leaveQuotaDays:12,monthWorkdays:25,overtimeMultiplier:1.5,halfDayNetMin:240,breakMin:60,faceRequired:true,faceThreshold:0.55,lateEnabled:true,lateBlockMin:10,lateFeeIdr:20000,lateToleranceMin:0,lateEffectiveFrom:"2026-12-23",autoOvertimeEnabled:true,autoOvertimeEffectiveFrom:"2026-12-23"},
     users:[
       {id:1,name:"Admin Absen TKU",username:"admin",password:"admin123",role:"admin",employeeId:null,active:true,builtin:true},
       {id:2,name:"Putu Eka Saputra",username:"putu",password:"putu123",role:"karyawan",employeeId:4,active:true}],
@@ -405,7 +405,7 @@ let S;
 try{S=JSON.parse(localStorage.getItem(LS_KEY)||localStorage.getItem(LS_KEY_LAMA))||seed()}catch(e){S=seed()}
 function normalizeData(){
   if(typeof fixKnownProjectCoords==="function")fixKnownProjectCoords(S);
-  S.settings=Object.assign({companyName:"CV Tunas Karya Utama",leaveQuotaDays:12,monthWorkdays:25,overtimeMultiplier:1.5,halfDayNetMin:240,breakMin:60,faceRequired:true,faceThreshold:0.55,lateEnabled:true,lateBlockMin:10,lateFeeIdr:20000,lateToleranceMin:0,lateEffectiveFrom:"2026-12-23"},S.settings||{});
+  S.settings=Object.assign({companyName:"CV Tunas Karya Utama",leaveQuotaDays:12,monthWorkdays:25,overtimeMultiplier:1.5,halfDayNetMin:240,breakMin:60,faceRequired:true,faceThreshold:0.55,lateEnabled:true,lateBlockMin:10,lateFeeIdr:20000,lateToleranceMin:0,lateEffectiveFrom:"2026-12-23",autoOvertimeEnabled:true,autoOvertimeEffectiveFrom:"2026-12-23"},S.settings||{});
   if(typeof BACKEND_MODE!=="undefined"&&BACKEND_MODE){
     if(!Array.isArray(S.users))S.users=[];
     if(!Array.isArray(S.requests))S.requests=[];
@@ -572,7 +572,7 @@ function lateSettings(settings){
     blockMin:block>=1&&block<=240?block:10,
     feeIdr:fee>=0?fee:20000,
     toleranceMin:tol>=0&&tol<=240?tol:0,
-    effectiveFrom:/^\d{4}-\d{2}-\d{2}$/.test(st.lateEffectiveFrom||"")?st.lateEffectiveFrom:"2026-12-23"};
+    effectiveFrom:/^\d{4}-\d{2}-\d{2}$/.test(st.lateEffectiveFrom||"")?st.lateEffectiveFrom:"2026-12-23",autoOvertimeEnabled:true,autoOvertimeEffectiveFrom:"2026-12-23"};
 }
 function lateDeductionCalc(lateMin,settings){
   const cfg=lateSettings(settings),late=Math.round(+lateMin||0);
@@ -598,7 +598,11 @@ function lateDeductionForAttendance(att,employee,settings){
     feeIdr:calc.feeIdr,toleranceMin:calc.toleranceMin,
     shiftStart:employee.shiftStart,time:att.time,auto:true,
     note:"Telat "+calc.lateMin+" menit (masuk "+att.time+", jadwal "+employee.shiftStart+") · "+
-      calc.blocks+" blok × "+calc.blockMin+" menit × Rp"+calc.feeIdr.toLocaleString("id-ID")};
+      calc.blocks+" blok × "+calc.blockMin+" menit × Rp"+calc.feeIdr.toLocaleString("id-ID"),
+    /* Tampilan karyawan cukup singkat (permintaan Yudha 23 Des): telat +
+       menit + potongan saja, tanpa rincian perhitungan blok × tarif.
+       Rincian lengkap di `note` hanya untuk admin. */
+    shortNote:"Telat "+calc.lateMin+" menit · Potongan Rp"+calc.amountIdr.toLocaleString("id-ID")};
 }
 function lateDeductionsFor(state,period){
   const empById=new Map((state.employees||[]).map(e=>[e.id,e]));
@@ -614,6 +618,77 @@ function lateDeductionsFor(state,period){
   }
   return [...firstByDay.values()]
     .map(a=>lateDeductionForAttendance(a,empById.get(a.employeeId),state.settings))
+    .filter(Boolean)
+    .sort((x,y)=>x.dateKey.localeCompare(y.dateKey)||x.employeeId-y.employeeId);
+}
+
+/* ABSEN-TKU-LEMBUR-OTOMATIS-v1: lembur otomatis sesudah jam pulang jadwal.
+   Permintaan Yudha 23 Des 2026: jam 17:00 belum absen pulang, dari 17:00
+   sampai absen pulang aktual terhitung lembur dan otomatis tercatat di
+   gaji. Dihitung dari absensi pulang (bukan baris tersimpan) jadi
+   anti-dobel dan ikut berubah/hilang bila absensi diperbaiki/dihapus/
+   pekerja dihapus (cascade). Tarif memakai pengaturan lembur yang sudah
+   ada: upah per jam = upah harian (bulanan / hari kerja) / 8, dikali
+   pengali lembur (default 1,5x, admin bisa ubah di menu Pekerja).
+   Berlaku mulai autoOvertimeEffectiveFrom (default 23 Des 2026).
+   Bila hari yang sama sudah ada lembur manual/pengajuan disetujui,
+   lembur otomatis hari itu tidak dihitung lagi (anti-dobel). */
+function autoOvertimeSettings(settings){
+  const st=settings||{};
+  const mult=+st.overtimeMultiplier;
+  const mdw=Math.round(+st.monthWorkdays);
+  return {enabled:st.autoOvertimeEnabled!==false,
+    multiplier:mult>0&&mult<=5?mult:1.5,
+    monthWorkdays:mdw>=1&&mdw<=31?mdw:25,
+    effectiveFrom:/^\d{4}-\d{2}-\d{2}$/.test(st.autoOvertimeEffectiveFrom||"")?st.autoOvertimeEffectiveFrom:"2026-12-23"};
+}
+function durationLabel(min){
+  const m=Math.round(+min||0),h=Math.floor(m/60),r=m%60;
+  if(h&&r)return h+" jam "+r+" menit";
+  if(h)return h+" jam";
+  return r+" menit";
+}
+function autoOvertimeForAttendance(att,employee,settings){
+  if(!att||!employee||att.type!=="pulang")return null;
+  if(att.status!=="diterima"&&att.status!=="terlambat")return null;
+  const cfg=autoOvertimeSettings(settings);
+  if(!cfg.enabled||att.dateKey<cfg.effectiveFrom)return null;
+  const outMin=timeToMin(att.time),endMin=timeToMin(employee.shiftEnd),startMin=timeToMin(employee.shiftStart);
+  if(outMin==null||endMin==null)return null;
+  if(startMin!=null&&endMin<=startMin)return null; /* shift malam belum didukung */
+  const minutes=outMin-endMin;
+  if(minutes<=0)return null;
+  const daily=employee.wageType==="bulanan"?(+employee.wageIdr||0)/cfg.monthWorkdays:(+employee.wageIdr||0);
+  const hourly=daily/8;
+  const amountIdr=Math.round(minutes/60*hourly*cfg.multiplier);
+  if(amountIdr<=0)return null;
+  return {id:"lembur-"+att.id,attendanceId:att.id,employeeId:att.employeeId,
+    dateKey:att.dateKey,kind:"lembur_otomatis",minutes,amountIdr,
+    multiplier:cfg.multiplier,hourlyIdr:Math.round(hourly),
+    shiftEnd:employee.shiftEnd,time:att.time,auto:true,
+    note:"Lembur "+durationLabel(minutes)+" (pulang "+att.time+", jadwal "+employee.shiftEnd+") · "+
+      durationLabel(minutes)+" × Rp"+Math.round(hourly).toLocaleString("id-ID")+"/jam × "+
+      String(cfg.multiplier).replace(".",","),
+    shortNote:"Lembur "+durationLabel(minutes)+" · Rp"+amountIdr.toLocaleString("id-ID")};
+}
+function autoOvertimesFor(state,period){
+  const empById=new Map((state.employees||[]).map(e=>[e.id,e]));
+  const manualDays=new Set((state.overtime||[]).map(o=>o.employeeId+"|"+o.dateKey));
+  /* Anti-dobel: satu lembur otomatis per pekerja per hari, dari absen
+     pulang paling akhir hari itu; hari dengan lembur manual/disujui
+     tidak dihitung otomatis lagi. Belum absen pulang = belum ada lembur. */
+  const lastByDay=new Map();
+  for(const a of state.attendance||[]){
+    if(period&&!String(a.dateKey||"").startsWith(period))continue;
+    if(a.type!=="pulang"||(a.status!=="diterima"&&a.status!=="terlambat"))continue;
+    if(!empById.has(a.employeeId))continue;
+    const key=a.employeeId+"|"+a.dateKey;
+    if(manualDays.has(key))continue;
+    const cur=lastByDay.get(key);
+    if(!cur||String(a.time)>String(cur.time)||(a.time===cur.time&&a.id>cur.id))lastByDay.set(key,a);
+  }
+  return [...lastByDay.values()]
+    .map(a=>autoOvertimeForAttendance(a,empById.get(a.employeeId),state.settings))
     .filter(Boolean)
     .sort((x,y)=>x.dateKey.localeCompare(y.dateKey)||x.employeeId-y.employeeId);
 }
@@ -750,7 +825,7 @@ async function loadFromServer(){
     baselineSettings=null;
   }else{
     S={...rowsToCollections(rowsByColl),
-       settings:Object.assign({companyName:"CV Tunas Karya Utama",leaveQuotaDays:12,monthWorkdays:25,overtimeMultiplier:1.5,halfDayNetMin:240,breakMin:60,faceRequired:true,faceThreshold:0.55,lateEnabled:true,lateBlockMin:10,lateFeeIdr:20000,lateToleranceMin:0,lateEffectiveFrom:"2026-12-23"},(settingsRow&&settingsRow.data)||{}),
+       settings:Object.assign({companyName:"CV Tunas Karya Utama",leaveQuotaDays:12,monthWorkdays:25,overtimeMultiplier:1.5,halfDayNetMin:240,breakMin:60,faceRequired:true,faceThreshold:0.55,lateEnabled:true,lateBlockMin:10,lateFeeIdr:20000,lateToleranceMin:0,lateEffectiveFrom:"2026-12-23",autoOvertimeEnabled:true,autoOvertimeEffectiveFrom:"2026-12-23"},(settingsRow&&settingsRow.data)||{}),
        users:(profiles||[]).map(profileToUser)};
     baselineRows=stateToRows(S,myProfile.company_id);
     baselineSettings=JSON.stringify(S.settings);
@@ -943,8 +1018,12 @@ function payroll(per){
       segs.forEach(sg=>{byProj[sg.projectId]=(byProj[sg.projectId]||0)+pay*sg.minutes/gross});
       days.push({dateKey:dk,grossMin:gross,netMin:net,factor,pay,byProj});
     }
-    const otMin=S.overtime.filter(o=>o.employeeId===e.id&&o.dateKey.startsWith(per)).reduce((t,o)=>t+o.minutes,0);
-    const otPay=(otMin/60)*(dailyWage(e)/8)*S.settings.overtimeMultiplier;
+    const otMinManual=S.overtime.filter(o=>o.employeeId===e.id&&o.dateKey.startsWith(per)).reduce((t,o)=>t+o.minutes,0);
+    const autoOvertimes=autoOvertimesFor(S,per).filter(o=>o.employeeId===e.id);
+    const otMinAuto=autoOvertimes.reduce((t,o)=>t+o.minutes,0);
+    const otMin=otMinManual+otMinAuto;
+    const otPay=(otMinManual/60)*(dailyWage(e)/8)*autoOvertimeSettings(S.settings).multiplier
+      +autoOvertimes.reduce((t,o)=>t+o.amountIdr,0);
     const cash=S.cash.filter(c=>c.employeeId===e.id&&c.dateKey.startsWith(per));
     const kasbon=cash.filter(c=>c.kind==="kasbon").reduce((t,c)=>t+c.amountIdr,0);
     const potonganLain=cash.filter(c=>c.kind==="potongan").reduce((t,c)=>t+c.amountIdr,0);
@@ -956,7 +1035,7 @@ function payroll(per){
     if(otPay>0)byProj[e.projectId]=(byProj[e.projectId]||0)+otPay;
     const payment=S.payments.find(p=>p.employeeId===e.id&&p.period===per);
     return {employee:e,days,fullDays:days.filter(d=>d.factor===1).length,halfDays:days.filter(d=>d.factor===0.5).length,
-      netMin:days.reduce((t,d)=>t+d.netMin,0),grossPay,otMin,otPay,kasbon,potongan,potonganLain,potonganTelat,lateDeductions,
+      netMin:days.reduce((t,d)=>t+d.netMin,0),grossPay,otMin,otMinManual,otMinAuto,autoOvertimes,otPay,kasbon,potongan,potonganLain,potonganTelat,lateDeductions,
       netPay:grossPay+otPay-kasbon-potongan,byProj,paid:!!payment,paidLabel:payment?payment.label:""};
   });
 }
@@ -971,16 +1050,17 @@ function projectCosts(per){
     return {p,cost,people,pct:p.budgetIdr>0?Math.min(100,cost/p.budgetIdr*100):0};
   });
 }
-function slipText(r,per){
+function slipText(r,per,detail=true){
   const alloc=Object.entries(r.byProj).map(([id,v])=>"- "+(proj(+id)?.name||"-")+": "+rp(v)).join("\n");
   return ["SLIP GAJI ABSEN TKU","Nama: "+r.employee.name+" ("+r.employee.position+")","Periode: "+per,
     "Hari kerja: "+r.fullDays+" hari penuh + "+r.halfDays+" setengah hari",
     "Jam bersih: "+(r.netMin/60).toFixed(1).replace(".",",")+" jam (istirahat "+S.settings.breakMin+" menit bila kerja > 5 jam)",
     "Upah pokok: "+rp(r.grossPay),
-    "Lembur disetujui: "+(r.otMin/60).toFixed(1).replace(".",",")+" jam = "+rp(r.otPay),
+    "Lembur: "+durationLabel(r.otMin)+" = "+rp(r.otPay),
+    ...((r.autoOvertimes||[]).map(o=>detail?"- "+o.dateKey+": "+o.note+" = "+rp(o.amountIdr):"- "+o.dateKey+": "+o.shortNote)),
     "Kasbon: -"+rp(r.kasbon),"Potongan lain: -"+rp(r.potonganLain||0),
     "Potongan keterlambatan: -"+rp(r.potonganTelat||0)+((r.lateDeductions||[]).length?" ("+r.lateDeductions.length+" hari telat)":""),
-    ...((r.lateDeductions||[]).map(d=>"- "+d.dateKey+": "+d.note+" = -"+rp(d.amountIdr))),
+    ...((r.lateDeductions||[]).map(d=>detail?"- "+d.dateKey+": "+d.note+" = -"+rp(d.amountIdr):"- "+d.dateKey+": "+(d.shortNote||("Telat "+d.lateMin+" menit · Potongan "+rp(d.amountIdr))))),
     "TOTAL DITERIMA: "+rp(r.netPay),
     alloc?"Alokasi biaya project:\n"+alloc:"",
     r.paid?"Status: TERBAYAR "+r.paidLabel+" (terkunci)":"Status: belum dibayar"].filter(Boolean).join("\n");
@@ -1430,6 +1510,7 @@ function bindAbsen(){
         face:faceInfo?faceInfo.similarity:null,faceDistance:faceInfo?faceInfo.distance:null,faceVerified:!!faceInfo,liveness:faceInfo?true:null};
       S.attendance.push(attBaru);
       const potTelat=lateDeductionForAttendance(attBaru,e,S.settings);
+      const lemburAuto=autoOvertimeForAttendance(attBaru,e,S.settings);
       save();
       const ok=status==="diterima"||status==="terlambat";
       toast(ok?typeLabel(absenState.type)+" tercatat untuk "+e.name:"Absen ditolak & tercatat: luar radius");
@@ -1442,13 +1523,13 @@ function bindAbsen(){
           <h3 class="sec" style="font-size:21px">${judul}</h3>
           <p style="margin:10px 0 4px"><b>${esc(e.name)}</b> · ${esc(p.name)}</p>
           <p class="muted" style="margin:0 0 6px">${esc(tgl)} · jam ${time} WITA</p>
-          <p class="small muted" style="margin:0 0 16px">Jarak ${dist} m dari titik project (radius ${p.radiusM} m)${faceInfo?" · wajah cocok":""}${status==="terlambat"?" · tercatat terlambat":""}${potTelat?"<br><b>Potongan keterlambatan otomatis -"+rp(potTelat.amountIdr)+"</b> — "+esc(potTelat.note)+". Masuk ke Gaji & Kasbon.":""}</p>
+          <p class="small muted" style="margin:0 0 16px">Jarak ${dist} m dari titik project (radius ${p.radiusM} m)${faceInfo?" · wajah cocok":""}${status==="terlambat"?" · tercatat terlambat":""}${potTelat?(currentUser&&currentUser.role==="karyawan"?"<br><b>"+esc(potTelat.shortNote)+"</b>":"<br><b>Potongan keterlambatan otomatis -"+rp(potTelat.amountIdr)+"</b> — "+esc(potTelat.note)+". Masuk ke Gaji & Kasbon."):""}${lemburAuto?(currentUser&&currentUser.role==="karyawan"?"<br><b>"+esc(lemburAuto.shortNote)+"</b>":"<br><b>Lembur otomatis +"+rp(lemburAuto.amountIdr)+"</b> — "+esc(lemburAuto.note)+". Masuk ke Gaji & Kasbon."):""}</p>
           <button class="presensi-btn masuk" id="successOk" type="button">Selesai</button>
         </div></div>`;
         document.getElementById("successOk").onclick=()=>{document.getElementById("modalRoot").innerHTML=""};
       }
       document.getElementById("abResult").innerHTML=ok
-        ?`<div class="note"><b>${typeLabel(absenState.type)} diterima</b> — ${esc(e.name)} di ${esc(p.name)} jam ${time}, jarak terukur ${dist} m dari titik project (radius ${p.radiusM} m)${verdict.usedTolerance?", diterima dengan toleransi akurasi GPS ±"+verdict.accuracyM+" m (jarak efektif "+verdict.effectiveM+" m)":""}${faceInfo?", wajah cocok":""}${potTelat?". <b>Potongan keterlambatan otomatis -"+rp(potTelat.amountIdr)+"</b> ("+esc(potTelat.note)+") masuk ke Gaji & Kasbon":""}. <span class="muted">${esc(gpsNote)}</span></div>`
+        ?`<div class="note"><b>${typeLabel(absenState.type)} diterima</b> — ${esc(e.name)} di ${esc(p.name)} jam ${time}, jarak terukur ${dist} m dari titik project (radius ${p.radiusM} m)${verdict.usedTolerance?", diterima dengan toleransi akurasi GPS ±"+verdict.accuracyM+" m (jarak efektif "+verdict.effectiveM+" m)":""}${faceInfo?", wajah cocok":""}${potTelat?(currentUser&&currentUser.role==="karyawan"?". <b>"+esc(potTelat.shortNote)+"</b>":". <b>Potongan keterlambatan otomatis -"+rp(potTelat.amountIdr)+"</b> ("+esc(potTelat.note)+") masuk ke Gaji & Kasbon"):""}${lemburAuto?(currentUser&&currentUser.role==="karyawan"?". <b>"+esc(lemburAuto.shortNote)+"</b>":". <b>Lembur otomatis +"+rp(lemburAuto.amountIdr)+"</b> ("+esc(lemburAuto.note)+") masuk ke Gaji & Kasbon"):""}. <span class="muted">${esc(gpsNote)}</span></div>`
         :`<div class="err"><b>Absen ditolak & tercatat</b> — jarak terukur ${dist} m, akurasi GPS ±${verdict.accuracyM} m, jarak efektif ${verdict.effectiveM} m, masih di luar radius ${p.radiusM} m dari titik ${esc(p.name)} jam ${time}. <span>${esc(gpsNote)}</span></div>`;
     };
     const attemptGps=async()=>{
@@ -1594,6 +1675,12 @@ function vPekerja(){
     <div><label class="lab">Berlaku mulai tanggal</label><input type="date" id="lateFromInput" value="${lateSettings(S.settings).effectiveFrom}"></div>
   </div>
   <div class="small muted" style="margin-top:8px">Absensi sebelum tanggal berlaku tidak kena potongan. Potongan dihitung dari absensi masuk, jadi bila absensi diperbaiki atau dihapus potongannya ikut berubah/hilang dan tidak bisa dobel.</div>
+  <div class="switchrow" style="margin-top:14px"><div><b>Lembur otomatis sesudah jam pulang</b><div class="small muted">Karyawan yang absen pulang lewat jam pulang jadwalnya (cth. jadwal 17:00, pulang 19:00) otomatis terhitung lembur 2 jam dan tercatat di Gaji &amp; Kasbon. Tarif: upah per jam (upah harian ÷ 8, bulanan ÷ hari kerja ÷ 8) × pengali lembur. Bila hari yang sama sudah ada lembur dari pengajuan disetujui, lembur otomatis hari itu tidak dihitung lagi supaya tidak dobel.</div></div><button type="button" class="switch ${autoOvertimeSettings(S.settings).enabled?"on":""}" id="swAutoOt" aria-label="Lembur otomatis"></button></div>
+  <div class="formgrid" style="margin-top:12px">
+    <div><label class="lab">Pengali lembur (× upah per jam)</label><input type="number" id="otMultInput" min="0" max="5" step="0.25" value="${autoOvertimeSettings(S.settings).multiplier}"></div>
+    <div><label class="lab">Lembur otomatis berlaku mulai</label><input type="date" id="otFromInput" value="${autoOvertimeSettings(S.settings).effectiveFrom}"></div>
+  </div>
+  <div class="small muted" style="margin-top:8px">Absensi pulang sebelum tanggal berlaku tidak dihitung lembur otomatis. Belum absen pulang = belum ada lembur. Lembur dihitung dari absensi pulang, jadi bila absensi diperbaiki atau dihapus lemburnya ikut berubah/hilang.</div>
   </div></div>`;
 }
 function bindPekerja(){
@@ -1618,6 +1705,12 @@ function bindPekerja(){
   bindLate("lateBlockInput","lateBlockMin","Blok potongan telat");
   bindLate("lateTolInput","lateToleranceMin","Toleransi telat");
   bindLate("lateFromInput","lateEffectiveFrom","Tanggal berlaku potongan telat");
+  const swOt=document.getElementById("swAutoOt");
+  if(swOt)swOt.onclick=()=>{S.settings.autoOvertimeEnabled=!autoOvertimeSettings(S.settings).enabled;save();toast("Lembur otomatis "+(S.settings.autoOvertimeEnabled?"diaktifkan":"dimatikan"));render()};
+  const otMult=document.getElementById("otMultInput");
+  if(otMult)otMult.onchange=()=>{const v=+otMult.value;if(v>0&&v<=5){S.settings.overtimeMultiplier=v;save();toast("Pengali lembur tersimpan: "+String(v).replace(".",",")+"×")}render()};
+  const otFrom=document.getElementById("otFromInput");
+  if(otFrom)otFrom.onchange=()=>{if(otFrom.value){S.settings.autoOvertimeEffectiveFrom=otFrom.value;save();toast("Lembur otomatis berlaku mulai "+otFrom.value)}render()};
   document.querySelectorAll("[data-editemp]").forEach(b=>b.onclick=()=>{
     const e=emp(+b.dataset.editemp);
     document.getElementById("empFormTitle").textContent="Ubah Pekerja — "+e.name;
@@ -1655,13 +1748,13 @@ function vGaji(){
   const total=rows.reduce((t,r)=>t+r.netPay,0);
   return `
   <div class="card"><div class="spread"><div><h3 class="sec">Gaji Periode ${gajiPeriod}</h3>
-  <div class="small muted">Jam bersih &lt; 4 jam = setengah hari · istirahat 1 jam bila kerja &gt; 5 jam · lembur hanya dibayar bila disetujui admin (1,5×) · upah bulanan ÷ ${S.settings.monthWorkdays} hari · telat dipotong ${rp(lateSettings(S.settings).feeIdr)} per ${lateSettings(S.settings).blockMin} menit (blok dibulatkan ke atas)${lateSettings(S.settings).enabled?"":" — sedang dimatikan admin"}.</div></div>
+  <div class="small muted">Jam bersih &lt; 4 jam = setengah hari · istirahat 1 jam bila kerja &gt; 5 jam · lembur otomatis dari jam pulang jadwal sampai absen pulang + lembur pengajuan disetujui (${String(autoOvertimeSettings(S.settings).multiplier).replace('.',',')}× upah per jam)${autoOvertimeSettings(S.settings).enabled?"":" — lembur otomatis sedang dimatikan admin"} · upah bulanan ÷ ${S.settings.monthWorkdays} hari · telat dipotong ${rp(lateSettings(S.settings).feeIdr)} per ${lateSettings(S.settings).blockMin} menit (blok dibulatkan ke atas)${lateSettings(S.settings).enabled?"":" — sedang dimatikan admin"}.</div></div>
   <div class="row noprint"><input type="month" id="gajiMonth" value="${gajiPeriod}" style="width:auto">
   <button class="btn green small" id="gajiExcel">Excel</button><button class="btn red small" id="gajiPdf">Cetak / PDF</button></div></div>
   <div class="tblwrap" style="margin-top:12px"><table style="font-size:13px"><thead><tr><th>Pekerja</th><th>Hari</th><th>Jam bersih</th><th>Pokok</th><th>Lembur</th><th>Kasbon</th><th>Potongan lain</th><th>Potongan telat</th><th>Total diterima</th><th>Status</th><th></th></tr></thead><tbody>
   ${rows.map(r=>`<tr><td><div class="row">${avatar(r.employee,34)}<div><b>${esc(r.employee.name)}</b><br><span class="small muted">${esc(r.employee.position)} · ${rp(r.employee.wageIdr)}/${r.employee.wageType}</span></div></div></td>
     <td>${r.fullDays} penuh<br><span class="small muted">${r.halfDays} setengah</span></td><td>${(r.netMin/60).toFixed(1).replace(".",",")} jam</td>
-    <td>${rp(r.grossPay)}</td><td>${r.otPay?rp(r.otPay):"-"}</td><td>${r.kasbon?"-"+rp(r.kasbon):"-"}</td><td>${r.potonganLain?"-"+rp(r.potonganLain):"-"}</td><td>${r.potonganTelat?"-"+rp(r.potonganTelat)+'<br><span class="small muted">'+r.lateDeductions.length+" hari telat</span>":"-"}</td>
+    <td>${rp(r.grossPay)}</td><td>${r.otPay?rp(r.otPay)+'<br><span class="small muted">'+durationLabel(r.otMin)+(r.autoOvertimes&&r.autoOvertimes.length?" · "+r.autoOvertimes.length+" hari lembur otomatis":"")+"</span>":"-"}</td><td>${r.kasbon?"-"+rp(r.kasbon):"-"}</td><td>${r.potonganLain?"-"+rp(r.potonganLain):"-"}</td><td>${r.potonganTelat?"-"+rp(r.potonganTelat)+'<br><span class="small muted">'+r.lateDeductions.length+" hari telat</span>":"-"}</td>
     <td><b>${rp(r.netPay)}</b></td><td>${r.paid?`<span class="pill p-green">Terbayar · terkunci</span>`:`<span class="pill p-amber">Belum dibayar</span>`}</td>
     <td><div class="row" style="gap:6px"><button class="btn ghost small" data-slip="${r.employee.id}">Slip</button>
     ${r.paid?`<button class="btn ghost small" data-cancelpay="${r.employee.id}">Batalkan Terbayar</button>`:`<button class="btn small" data-pay="${r.employee.id}">Tandai Terbayar</button>`}</div></td></tr>`).join("")}
@@ -1676,10 +1769,10 @@ function vGaji(){
     <div><label class="lab">Catatan</label><input type="text" id="cfNote" placeholder="cth. kasbon transport"></div>
     <div class="full"><button class="btn" type="submit">Catat</button></div>
   </form></div>
-  <div class="card"><h3 class="sec">Kasbon & Potongan Periode Ini</h3><div class="feed">
+  <div class="card"><h3 class="sec">Kasbon, Potongan & Lembur Periode Ini</h3><div class="feed">
     ${[...S.cash.filter(c=>c.dateKey.startsWith(gajiPeriod)&&emp(c.employeeId)).map(c=>({...c,auto:false})),
-       ...lateDeductionsFor(S,gajiPeriod)]
-      .sort((a,b)=>b.dateKey.localeCompare(a.dateKey)||(b.id>a.id?1:-1)).map(c=>{const e=empDisplay(c.employeeId);return `<div class="item">${avatar(e,36)}<div style="flex:1"><b>${esc(e.name)}</b> <span class="pill ${c.kind==="kasbon"?"p-amber":c.kind==="potongan_telat"?"p-red":"p-grey"}">${c.kind==="potongan_telat"?"potongan telat · otomatis":c.kind}</span><br><span class="small muted">${fmtDate(c.dateKey)} · ${esc(c.note||"-")}</span></div><b>-${rp(c.amountIdr)}</b>${c.auto?"":`<button class="btn ghost small noprint" data-delcash="${c.id}">Hapus</button>`}</div>`}).join("")||'<p class="muted small">Belum ada kasbon/potongan periode ini.</p>'}
+       ...lateDeductionsFor(S,gajiPeriod),...autoOvertimesFor(S,gajiPeriod)]
+      .sort((a,b)=>b.dateKey.localeCompare(a.dateKey)||(b.id>a.id?1:-1)).map(c=>{const e=empDisplay(c.employeeId);const isOt=c.kind==="lembur_otomatis";return `<div class="item">${avatar(e,36)}<div style="flex:1"><b>${esc(e.name)}</b> <span class="pill ${c.kind==="kasbon"?"p-amber":c.kind==="potongan_telat"?"p-red":isOt?"p-green":"p-grey"}">${c.kind==="potongan_telat"?"potongan telat · otomatis":isOt?"lembur · otomatis":c.kind}</span><br><span class="small muted">${fmtDate(c.dateKey)} · ${esc(c.note||"-")}</span></div><b>${isOt?"+":"-"}${rp(c.amountIdr)}</b>${c.auto?"":`<button class="btn ghost small noprint" data-delcash="${c.id}">Hapus</button>`}</div>`}).join("")||'<p class="muted small">Belum ada kasbon/potongan/lembur periode ini.</p>'}
   </div></div></div>`;
 }
 function bindGaji(){
@@ -1990,7 +2083,7 @@ function vBeranda(){
       <div><div class="n">${izinDisetujui}</div><div class="small muted">Izin/sakit/cuti</div></div>
       <div><div class="n" style="color:var(--red)">${ditolak}</div><div class="small muted">Ditolak</div></div>
     </div>
-    <div class="small muted" style="margin-top:12px;text-align:center">Gaji ${esc(per)} sementara <b>${rp(row?row.netPay:0)}</b> · ${row?row.fullDays+" hari penuh + "+row.halfDays+" setengah hari":"belum ada hari kerja"}${row&&row.potonganTelat?" · potongan telat <b>-"+rp(row.potonganTelat)+"</b>":""}</div>
+    <div class="small muted" style="margin-top:12px;text-align:center">Gaji ${esc(per)} sementara <b>${rp(row?row.netPay:0)}</b> · ${row?row.fullDays+" hari penuh + "+row.halfDays+" setengah hari":"belum ada hari kerja"}${row&&row.potonganTelat?" · telat "+(row.lateDeductions||[]).reduce((t,d)=>t+(d.lateMin||0),0)+" menit · potongan <b>"+rp(row.potonganTelat)+"</b>":""}${row&&row.otMinAuto?" · lembur "+durationLabel(row.otMinAuto)+" · <b>"+rp((row.autoOvertimes||[]).reduce((t,o)=>t+o.amountIdr,0))+"</b>":""}</div>
   </div>
   <button class="presensi-btn ${open?"keluar":"masuk"}" id="berandaPresensi" type="button" style="margin-top:16px">${open?"Presensi Keluar":"Presensi Masuk"}</button>
   <div class="row" style="margin-top:12px;flex-wrap:wrap;justify-content:center">
@@ -2086,7 +2179,8 @@ function vGajiSaya(){
   if(!e)return `<div class="card"><h3 class="sec">Gaji Saya</h3><p class="small muted" style="margin-top:8px">Data pekerja akun Anda belum terhubung. Hubungi admin.</p></div>`;
   const row=payroll(gajiSayaPeriod).find(r=>r.employee.id===e.id)||{fullDays:0,halfDays:0,netMin:0,grossPay:0,otMin:0,otPay:0,kasbon:0,potongan:0,potonganLain:0,potonganTelat:0,lateDeductions:[],netPay:0,paid:false};
   const cash=[...S.cash.filter(c=>c.employeeId===e.id&&c.dateKey.startsWith(gajiSayaPeriod)).map(c=>({...c,auto:false})),
-    ...lateDeductionsFor(S,gajiSayaPeriod).filter(d=>d.employeeId===e.id)]
+    ...lateDeductionsFor(S,gajiSayaPeriod).filter(d=>d.employeeId===e.id),
+    ...autoOvertimesFor(S,gajiSayaPeriod).filter(o=>o.employeeId===e.id)]
     .sort((a,b)=>b.dateKey.localeCompare(a.dateKey)||(b.id>a.id?1:-1));
   return `<div class="grid g2">
   <div class="card"><div class="spread"><h3 class="sec">Slip Gaji Saya — ${gajiSayaPeriod}</h3>
@@ -2095,7 +2189,7 @@ function vGajiSaya(){
     <tr><td>Hari kerja</td><td class="right"><b>${row.fullDays} penuh + ${row.halfDays} setengah</b></td></tr>
     <tr><td>Jam bersih</td><td class="right">${(row.netMin/60).toFixed(1).replace(".",",")} jam</td></tr>
     <tr><td>Upah pokok</td><td class="right">${rp(row.grossPay)}</td></tr>
-    <tr><td>Lembur disetujui (${(row.otMin/60).toFixed(1).replace(".",",")} jam)</td><td class="right">${rp(row.otPay)}</td></tr>
+    <tr><td>Lembur${row.otMin?" ("+durationLabel(row.otMin)+")":""}</td><td class="right">${rp(row.otPay)}</td></tr>
     <tr><td>Kasbon</td><td class="right">-${rp(row.kasbon)}</td></tr>
     <tr><td>Potongan lain</td><td class="right">-${rp(row.potonganLain||0)}</td></tr>
     <tr><td>Potongan keterlambatan${(row.lateDeductions||[]).length?" ("+row.lateDeductions.length+" hari telat)":""}</td><td class="right">-${rp(row.potonganTelat||0)}</td></tr>
@@ -2104,8 +2198,8 @@ function vGajiSaya(){
   </tbody></table>
   <div class="row" style="margin-top:14px;flex-wrap:wrap"><button class="btn green" id="slipSayaCopy">Salin Slip untuk WhatsApp</button>
   <button class="btn ghost" onclick="window.print()">Cetak / PDF</button></div></div>
-  <div class="card"><h3 class="sec">Kasbon & Potongan Saya</h3><div class="feed">
-    ${cash.map(c=>`<div class="item"><div style="flex:1"><span class="pill ${c.kind==="kasbon"?"p-amber":c.kind==="potongan_telat"?"p-red":"p-grey"}">${c.kind==="potongan_telat"?"potongan telat · otomatis":c.kind}</span><br><span class="small muted">${fmtDate(c.dateKey)} · ${esc(c.note||"-")}</span></div><b>-${rp(c.amountIdr)}</b></div>`).join("")||'<p class="muted small">Tidak ada kasbon/potongan periode ini.</p>'}
+  <div class="card"><h3 class="sec">Kasbon, Potongan & Lembur Saya</h3><div class="feed">
+    ${cash.map(c=>{const isOt=c.kind==="lembur_otomatis";return `<div class="item"><div style="flex:1"><span class="pill ${c.kind==="kasbon"?"p-amber":c.kind==="potongan_telat"?"p-red":isOt?"p-green":"p-grey"}">${c.kind==="potongan_telat"?"potongan telat":isOt?"lembur":c.kind}</span><br><span class="small muted">${fmtDate(c.dateKey)} · ${esc(c.kind==="potongan_telat"||isOt?(c.shortNote||c.note||"-"):(c.note||"-"))}</span></div><b>${isOt?"+":"-"}${rp(c.amountIdr)}</b></div>`}).join("")||'<p class="muted small">Tidak ada kasbon/potongan/lembur periode ini.</p>'}
   </div><div class="note" style="margin-top:13px">Halaman ini hanya menampilkan gaji dan kasbon Anda sendiri.</div></div></div>`;
 }
 function bindGajiSaya(){
@@ -2113,7 +2207,7 @@ function bindGajiSaya(){
   document.getElementById("gajiSayaMonth").onchange=e=>{if(e.target.value){gajiSayaPeriod=e.target.value;render()}};
   document.getElementById("slipSayaCopy").onclick=async()=>{
     const row=payroll(gajiSayaPeriod).find(r=>r.employee.id===currentUser.employeeId);
-    try{await navigator.clipboard.writeText(slipText(row,gajiSayaPeriod));toast("Slip gaji tersalin")}catch(e){toast("Gagal menyalin otomatis")}
+    try{await navigator.clipboard.writeText(slipText(row,gajiSayaPeriod,false));toast("Slip gaji tersalin")}catch(e){toast("Gagal menyalin otomatis")}
   };
 }
 function vPengajuanSaya(){
