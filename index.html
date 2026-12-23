@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>HadirKu — Absensi, Project & Payroll</title>
 <meta name="description" content="HadirKu: absensi wajah dan GPS, master project, biaya tenaga, gaji, kasbon, dan slip gaji.">
-<!-- HADIRKU-SIMPLE-LOGIN-v1 · HADIRKU-FACE-v1 · HADIRKU-CASCADE-DELETE-v1 · HADIRKU-NAV-FIX-v1 · HADIRKU-LOGIN-CLEAN-v1 · HADIRKU-GLASS-v1 · HADIRKU-PROJECT-PAYROLL-v1 · HADIRKU-PWA-v4 · HADIRKU-CLEAN-LABEL-v1 · HADIRKU-NO-PRICE-v1 -->
+<!-- HADIRKU-PRESENSI-LINGKARAN-v1 · HADIRKU-GPS-FIX-v1 · HADIRKU-SIMPLE-LOGIN-v1 · HADIRKU-FACE-v1 · HADIRKU-CASCADE-DELETE-v1 · HADIRKU-NAV-FIX-v1 · HADIRKU-LOGIN-CLEAN-v1 · HADIRKU-GLASS-v1 · HADIRKU-PROJECT-PAYROLL-v1 · HADIRKU-PWA-v4 · HADIRKU-CLEAN-LABEL-v1 · HADIRKU-NO-PRICE-v1 -->
 <meta name="theme-color" content="#0b2a4a">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -89,6 +89,23 @@ aside{display:none}main{margin-left:0;padding:16px 14px 96px}
 .face-stage video{width:100%;height:100%;object-fit:cover;transform:scaleX(-1);display:block}
 .face-oval{position:absolute;inset:9% 16%;border:3px dashed rgba(255,255,255,.85);border-radius:50%;box-shadow:0 0 0 999px rgba(2,10,24,.35);pointer-events:none;transition:border-color .2s}
 .face-oval.ok{border-color:#4ade80;border-style:solid}.face-oval.bad{border-color:#f87171}
+.face-circle{position:relative;width:min(320px,78vw);aspect-ratio:1;margin:14px auto 6px;border-radius:50%;overflow:hidden;background:#04101f;border:5px solid rgba(255,255,255,.75);box-shadow:0 18px 44px rgba(4,10,24,.35),0 0 0 6px rgba(56,189,248,.22);transition:border-color .25s,box-shadow .25s}
+.face-circle.ok{border-color:#4ade80;box-shadow:0 18px 44px rgba(4,10,24,.35),0 0 0 6px rgba(74,222,128,.30)}
+.face-circle.bad{border-color:#f87171;box-shadow:0 18px 44px rgba(4,10,24,.35),0 0 0 6px rgba(248,113,113,.28)}
+.face-circle video{width:100%;height:100%;object-fit:cover;transform:scaleX(-1);display:block}
+.face-live-status{text-align:center;font-weight:800;font-size:15.5px;margin:12px 4px 4px;min-height:22px}
+.face-live-status.ok{color:#15803d}.face-live-status.bad{color:#b91c1c}
+.face-info-card{border:1px solid var(--line);background:var(--glass);backdrop-filter:blur(12px);border-radius:18px;padding:14px 16px;margin:12px 0;display:grid;gap:9px}
+.face-info-card .fic-title{font-weight:900;font-size:16.5px}
+.face-info-card .fic-row{display:flex;gap:9px;align-items:flex-start;font-size:13.5px;color:var(--muted);font-weight:600}
+.face-info-card .fic-row svg{flex:0 0 18px;margin-top:1px}
+.presensi-btn{width:100%;padding:16px;border-radius:999px;font-size:16.5px;font-weight:900;color:#fff;border:0;transition:transform .15s,opacity .2s,filter .2s}
+.presensi-btn:active{transform:scale(.98)}
+.presensi-btn:disabled{opacity:.42;filter:grayscale(.35);cursor:not-allowed}
+.presensi-btn.masuk{background:linear-gradient(120deg,#16a34a,#059669);box-shadow:0 10px 26px rgba(22,163,74,.38)}
+.presensi-btn.keluar{background:linear-gradient(120deg,#dc2626,#e11d48);box-shadow:0 10px 26px rgba(220,38,38,.38)}
+.presensi-btn.pindah{background:linear-gradient(120deg,#0284c7,#2563eb 55%,#7c3aed);box-shadow:0 10px 26px rgba(37,99,235,.35)}
+.success-check{width:84px;height:84px;margin:6px auto 12px;border-radius:50%;background:linear-gradient(140deg,#22c55e,#059669);color:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 16px 38px rgba(22,163,74,.42)}
 .face-status{position:absolute;left:12px;right:12px;bottom:12px;background:rgba(4,16,31,.78);color:#fff;border:1px solid rgba(255,255,255,.25);backdrop-filter:blur(10px);border-radius:14px;padding:10px 12px;font-weight:700;text-align:center}
 /* ===== HADIRKU-GLASS-v1 — tema glass keluarga website laporan + pola dashboard glass reel Rayva (panel glass di atas gradasi, nav pill indikator aktif) ===== */
 :root{--ink:#12263f;--muted:#526b86;--line:rgba(18,58,99,.14);--card:rgba(255,255,255,.62);--glass:rgba(255,255,255,.55);--glass2:rgba(255,255,255,.78);--glassline:rgba(255,255,255,.75);--shadow:0 14px 36px rgba(11,42,74,.16);--radius:18px}
@@ -328,7 +345,7 @@ let toastT;function toast(msg){const t=document.getElementById("toast");t.textCo
 function seed(){
   const projects=[
     {id:1,name:"Kantor Pusat Denpasar",address:"Denpasar, Bali",lat:-8.67324,lng:115.20338,radiusM:200,budgetIdr:15000000},
-    {id:2,name:"Hotel Mövenpick Jimbaran",address:"Jimbaran, Kuta Selatan, Badung",lat:-8.78182,lng:115.15838,radiusM:300,budgetIdr:40000000},
+    {id:2,name:"Hotel Mövenpick Jimbaran",address:"Jl. Wanagiri No.1, Jimbaran, Kuta Selatan, Badung",lat:-8.78575,lng:115.16377,radiusM:500,budgetIdr:40000000},
     {id:3,name:"Hotel Seminyak",address:"Jl. Seminyak, Kerobokan, Badung",lat:-8.65555,lng:115.15765,radiusM:250,budgetIdr:25000000}];
   const employees=[
     {id:1,name:"Budi Santoso",position:"Mandor",wageType:"harian",wageIdr:250000,projectId:2,shiftStart:"08:00",shiftEnd:"17:00"},
@@ -374,6 +391,7 @@ function seed(){
 let S;
 try{S=JSON.parse(localStorage.getItem(LS_KEY)||localStorage.getItem(LS_KEY_LAMA))||seed()}catch(e){S=seed()}
 function normalizeData(){
+  if(typeof fixKnownProjectCoords==="function")fixKnownProjectCoords(S);
   S.settings=Object.assign({monthWorkdays:25,overtimeMultiplier:1.5,halfDayNetMin:240,breakMin:60,faceRequired:true,faceThreshold:0.55},S.settings||{});
   if(typeof BACKEND_MODE!=="undefined"&&BACKEND_MODE){
     if(!Array.isArray(S.users))S.users=[];
@@ -492,6 +510,37 @@ function pruneOrphanLogs(state){
 function faceDistance(a,b){if(!a||!b||a.length!==b.length)return Infinity;let t=0;for(let i=0;i<a.length;i++){const d=a[i]-b[i];t+=d*d}return Math.sqrt(t)}
 function faceSimilarity(dist){return Math.max(0,Math.min(99.9,Math.round((1-dist)*1000)/10))}
 function haversineM(lat1,lng1,lat2,lng2){const R=6371000,toRad=x=>x*Math.PI/180;const dLat=toRad(lat2-lat1),dLng=toRad(lng2-lng1);const h=Math.sin(dLat/2)**2+Math.cos(toRad(lat1))*Math.cos(toRad(lat2))*Math.sin(dLng/2)**2;return Math.round(2*R*Math.asin(Math.sqrt(h)))}
+/* HADIRKU-GPS-FIX-v1: titik bawaan Hotel Mövenpick lama (-8.78182,115.15838)
+   meleset ±736 m dari hotel aslinya (-8.78575,115.16377, Jl. Wanagiri No.1),
+   jadi absen di dalam hotel pun ditolak radius 300 m. Perbaiki HANYA bila
+   koordinatnya persis titik lama itu — titik yang sudah diubah admin tidak
+   disentuh. Radius dinaikkan ke 500 m (kawasan hotel besar). */
+function fixKnownProjectCoords(state){
+  let fixed=0;
+  for(const pr of (state&&state.projects)||[]){
+    if(/m[oö]venpick/i.test(pr.name||"")&&Math.abs((+pr.lat||0)+8.78182)<0.0002&&Math.abs((+pr.lng||0)-115.15838)<0.0002){
+      pr.lat=-8.78575;pr.lng=115.16377;
+      if(!pr.radiusM||pr.radiusM<500)pr.radiusM=500;
+      if(!pr.address||pr.address==="Jimbaran, Kuta Selatan, Badung")pr.address="Jl. Wanagiri No.1, Jimbaran, Kuta Selatan, Badung";
+      fixed++;
+    }
+  }
+  return fixed;
+}
+/* Toleransi akurasi GPS: posisi HP bisa meleset sejauh akurasinya, jadi yang
+   dinilai jarak efektif = jarak terukur dikurangi akurasi (kredit akurasi
+   dibatasi 250 m supaya GPS sangat buruk tidak meloloskan dari jauh). */
+function gpsVerdict(distM,accuracyM,radiusM){
+  const acc=Math.max(0,Math.round(accuracyM||0));
+  const credit=Math.min(acc,250);
+  const effectiveM=Math.max(0,Math.round(distM)-credit);
+  return {ok:effectiveM<=radiusM,effectiveM,accuracyM:acc,creditM:credit,
+    usedTolerance:distM>radiusM&&effectiveM<=radiusM,lowAccuracy:acc>80};
+}
+function bestGpsSample(samples){
+  if(!samples||!samples.length)return null;
+  return samples.reduce((best,x)=>(!best||(x.accuracy??1e9)<(best.accuracy??1e9))?x:best,null);
+}
 function eyeAspectRatio(eye){if(!eye||eye.length<6)return 1;const d=(p,q)=>Math.hypot(p.x-q.x,p.y-q.y);const w=d(eye[0],eye[3]);return w? (d(eye[1],eye[5])+d(eye[2],eye[4]))/(2*w):1}
 /* SYNC-CORE-END */
 
@@ -637,6 +686,13 @@ async function loadFromServer(){
      yang sudah terhapus dibersihkan dari server (diff terhadap baseline
      menghasilkan delete), dashboard langsung reset sesuai data tersisa. */
   let pruned=null;
+  /* HADIRKU-GPS-FIX-v1: data server lama masih menyimpan titik Mövenpick
+     yang meleset — betulkan di sini. Admin: baseline dibiarkan lama supaya
+     diff mengirim update ke server. Karyawan: baseline ikut dibetulkan
+     (project hanya-baca untuk karyawan) tapi titik lokalnya benar untuk
+     cek absen. */
+  const gpsFixed=firstRun?0:fixKnownProjectCoords(S);
+  if(gpsFixed&&myProfile.role!=="admin")baselineRows=stateToRows(S,myProfile.company_id);
   if(!firstRun&&myProfile.role==="admin"){
     pruned=pruneOrphanLogs(S);
     try{
@@ -659,6 +715,8 @@ async function loadFromServer(){
   if(firstRun){collectAndQueue();toast("Master data awal diunggah ke server. Silakan sesuaikan project & pekerja.")}
   else if(pruned&&pruned.total>0){collectAndQueue();
     toast("Log pekerja yang sudah dihapus dibersihkan ("+pruned.total+" catatan) — dashboard direset sesuai data tersisa.")}
+  else if(gpsFixed&&myProfile.role==="admin"){collectAndQueue();
+    toast("Titik lokasi Hotel Mövenpick diperbaiki ke posisi hotel aslinya, radius 500 m — absen di hotel sekarang tidak ditolak lagi.")}
   refreshSyncStatus();
 }
 async function enterBackend(userId){
@@ -968,57 +1026,101 @@ function clearFaceTemplate(e){
   save();
 }
 /* Layar scan: mode "enroll" (daftar/daftar ulang) atau "verify" (absen).
+   HADIRKU-PRESENSI-LINGKARAN-v1 (referensi Yudha 23 Des): kamera lingkaran
+   besar, status real-time, kartu project + jadwal hari ini + lokasi, tombol
+   besar Presensi Masuk/Keluar yang aktif saat wajah di dalam frame; klik
+   tombol -> verifikasi cocok (kedip liveness) -> lanjut cek GPS.
    onDone({ok,descriptor,distance,similarity,reason}) */
 function openFaceScan(opts){
-  const e=opts.employee,mode=opts.mode;
+  const e=opts.employee,mode=opts.mode,pr=opts.project||proj(e.projectId);
+  const type=opts.type||"masuk";
   const root=document.getElementById("modalRoot");
+  const todayLong=witaNow().toLocaleDateString("id-ID",{timeZone:"Asia/Makassar",weekday:"long",day:"numeric",month:"long",year:"numeric"});
+  const btnLabel=mode==="enroll"?"Simpan Wajah":type==="pulang"?"Presensi Keluar":type==="pindah"?"Presensi Pindah Project":"Presensi Masuk";
+  const btnCls=mode==="enroll"?"pindah":type==="pulang"?"keluar":type==="pindah"?"pindah":"masuk";
+  const icoCal='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>';
+  const icoPin='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-5.5-7-11a7 7 0 0 1 14 0c0 5.5-7 11-7 11z"/><circle cx="12" cy="10" r="2.6"/></svg>';
   root.innerHTML=`<div class="modal"><div class="box" style="max-width:460px">
-    <div class="spread"><h3 class="sec">${mode==="enroll"?"Daftarkan Wajah":"Verifikasi Wajah"} — ${esc(e.name)}</h3><span class="badge">${mode==="enroll"?"DAFTAR":"ABSEN"}</span></div>
-    <div class="face-steps"><span class="on">1 · Wajah</span><span>2 · Kedip</span><span>3 · ${mode==="enroll"?"Tersimpan":"Lokasi GPS"}</span></div>
-    <div class="face-stage"><video id="faceVideo" autoplay muted playsinline></video><div class="face-oval" id="faceOval"></div>
-      <div class="face-status" id="faceStatus">Menyiapkan kamera & model wajah…</div></div>
-    <p class="small muted" style="margin:10px 0">Posisikan wajah di dalam oval, cahaya cukup, lepas masker/kacamata hitam. Yang disimpan hanya template angka wajah, bukan foto.</p>
-    <div class="row" style="justify-content:flex-end"><button class="btn ghost" id="faceCancel" type="button">Batal</button></div>
+    <div class="spread"><h3 class="sec">${mode==="enroll"?"Daftarkan Wajah":"Presensi Wajah"} — ${esc(e.name)}</h3><span class="badge">${mode==="enroll"?"DAFTAR":esc(typeLabel(type).toUpperCase())}</span></div>
+    <div class="face-circle" id="faceCircle"><video id="faceVideo" autoplay muted playsinline></video></div>
+    <div class="face-live-status" id="faceStatus">Menyiapkan kamera & model wajah…</div>
+    <div class="face-info-card">
+      <div class="fic-title">${esc(pr?pr.name:(e.position||"HadirKu"))}</div>
+      <div class="fic-row">${icoCal}<span>${esc(todayLong)} (${esc(e.shiftStart||"08:00")}–${esc(e.shiftEnd||"17:00")})</span></div>
+      <div class="fic-row">${icoPin}<span>${esc(pr?(pr.address||pr.name):"-")}${pr?" · radius "+pr.radiusM+" m":""}</span></div>
+    </div>
+    <button class="presensi-btn ${btnCls}" id="faceAction" type="button" disabled>${btnLabel}</button>
+    <p class="small muted" style="margin:10px 0;text-align:center">Posisikan wajah di dalam lingkaran, cahaya cukup, lepas masker/kacamata hitam. Yang disimpan hanya template angka wajah, bukan foto.</p>
+    <div class="row" style="justify-content:center"><button class="btn ghost" id="faceCancel" type="button">Batal</button></div>
   </div></div>`;
-  const video=document.getElementById("faceVideo"),statusEl=document.getElementById("faceStatus"),oval=document.getElementById("faceOval");
-  const steps=root.querySelectorAll(".face-steps span");
-  let stream=null,timer=null,done=false,busy=false;
-  let blinkPhase=0,liveness=false,noseStart=null,goodFrames=[],mismatch=0,lastMismatchAt=0;
-  const setStatus=(t,cls)=>{statusEl.textContent=t;oval.className="face-oval"+(cls?" "+cls:"")};
+  const video=document.getElementById("faceVideo"),statusEl=document.getElementById("faceStatus"),
+        circle=document.getElementById("faceCircle"),actionBtn=document.getElementById("faceAction");
+  let stream=null,timer=null,done=false,busy=false,verifying=false,pending=false,inFrame=false;
+  let blinkPhase=0,liveness=false,noseStart=null,goodFrames=[],attempts=0;
+  const setStatus=(t,cls)=>{statusEl.textContent=t;statusEl.className="face-live-status"+(cls?" "+cls:"");
+    circle.className="face-circle"+(cls?" "+cls:"")};
+  const refreshBtn=()=>{actionBtn.disabled=!inFrame||verifying||done;
+    actionBtn.textContent=verifying?"Memverifikasi wajah…":btnLabel};
   const cleanup=()=>{if(timer)clearInterval(timer);if(stream)stream.getTracks().forEach(t=>t.stop())};
   const finish=res=>{if(done)return;done=true;cleanup();root.innerHTML="";opts.onDone(res)};
   document.getElementById("faceCancel").onclick=()=>finish({ok:false,reason:"cancel"});
+  const capture=()=>{
+    if(done||verifying)return;
+    if(!liveness){pending=true;setStatus("Wajah terdeteksi — kedip sekali / gerakkan kepala sedikit, lalu presensi jalan…","ok");return}
+    const need=mode==="enroll"?3:2;
+    if(goodFrames.length<need){pending=true;setStatus("Tahan posisi wajah di dalam lingkaran…","ok");return}
+    pending=false;verifying=true;refreshBtn();
+    const avg=goodFrames[0].map((_,i)=>goodFrames.reduce((t,f)=>t+f[i],0)/goodFrames.length);
+    if(mode==="enroll"){setStatus("Wajah tersimpan.","ok");finish({ok:true,descriptor:avg,liveness:true});return}
+    const dist=faceDistance(avg,e.faceTemplate),th=faceThreshold();
+    if(dist<=th){
+      setStatus("Wajah cocok. Memeriksa lokasi GPS…","ok");
+      finish({ok:true,descriptor:avg,distance:Math.round(dist*1000)/1000,similarity:faceSimilarity(dist),liveness:true});
+    }else{
+      attempts++;verifying=false;goodFrames=[];
+      setStatus("Wajah tidak cocok dengan data "+e.name+" (jarak "+dist.toFixed(2)+" > ambang "+th.toFixed(2)+"). Percobaan "+attempts+"/3 — pastikan yang presensi orangnya sendiri.","bad");
+      refreshBtn();
+      if(attempts>=3)finish({ok:false,reason:"mismatch",distance:Math.round(dist*1000)/1000});
+    }
+  };
+  actionBtn.onclick=capture;
   (async()=>{
     let faceapi;
     try{faceapi=await loadFaceApi()}
     catch(err){setStatus(err.message,"bad");return}
     if(done)return;
     if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){
-      setStatus("Kamera tidak tersedia di perangkat/browser ini. Absen wajah tidak bisa dilanjutkan — hubungi admin.","bad");return;
+      setStatus("Kamera tidak tersedia di perangkat/browser ini. Presensi wajah tidak bisa dilanjutkan — hubungi admin.","bad");return;
     }
     try{
-      stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:"user",width:{ideal:640},height:{ideal:800}},audio:false});
+      stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:"user",width:{ideal:640},height:{ideal:640}},audio:false});
     }catch(err){
       setStatus(err&&err.name==="NotAllowedError"
-        ?"Izin kamera ditolak. Izinkan kamera di pengaturan browser/HP, lalu coba lagi. Tanpa kamera, absen wajah tidak bisa dilanjutkan."
+        ?"Izin kamera ditolak. Izinkan kamera di pengaturan browser/HP, lalu coba lagi. Tanpa kamera, presensi wajah tidak bisa dilanjutkan."
         :"Kamera gagal dibuka ("+((err&&err.name)||"error")+"). Cek kamera perangkat, lalu coba lagi.","bad");
       return;
     }
     if(done){cleanup();return}
     video.srcObject=stream;
-    setStatus("Posisikan wajah di dalam oval…");
+    setStatus("Wajah Anda tidak di dalam frame");
     const options=new faceapi.TinyFaceDetectorOptions({inputSize:320,scoreThreshold:0.5});
     timer=setInterval(async()=>{
       if(busy||done||video.readyState<2)return;busy=true;
       try{
         const det=await faceapi.detectSingleFace(video,options).withFaceLandmarks().withFaceDescriptor();
         if(done)return;
-        if(!det){setStatus("Wajah belum terdeteksi. Dekatkan wajah ke kamera, cahaya cukup.");goodFrames=[];return}
+        if(!det){inFrame=false;goodFrames=[];refreshBtn();
+          if(!verifying)setStatus("Wajah Anda tidak di dalam frame");return}
         const box=det.detection.box,vw=video.videoWidth||640,vh=video.videoHeight||480;
         const cx=(box.x+box.width/2)/vw,cy=(box.y+box.height/2)/vh,wr=box.width/vw;
-        if(wr<0.22){setStatus("Terlalu jauh — dekatkan wajah sampai memenuhi oval.");return}
-        if(wr>0.75){setStatus("Terlalu dekat — mundurkan sedikit.");return}
-        if(cx<0.3||cx>0.7||cy<0.25||cy>0.75){setStatus("Geser wajah ke tengah oval.");return}
+        if(wr<0.22||wr>0.78||cx<0.3||cx>0.7||cy<0.25||cy>0.75){
+          inFrame=false;goodFrames=[];refreshBtn();
+          if(!verifying)setStatus(wr<0.22?"Terlalu jauh — dekatkan wajah ke lingkaran":wr>0.78?"Terlalu dekat — mundurkan sedikit":"Posisikan wajah di tengah lingkaran");
+          return;
+        }
+        inFrame=true;
+        goodFrames.push(Array.from(det.descriptor));
+        if(goodFrames.length>3)goodFrames.shift();
         /* Liveness dasar: kedip (EAR turun lalu naik) atau kepala bergerak */
         const lm=det.landmarks;
         const ear=(eyeAspectRatio(lm.getLeftEye())+eyeAspectRatio(lm.getRightEye()))/2;
@@ -1026,37 +1128,15 @@ function openFaceScan(opts){
         if(!noseStart)noseStart={x:nose.x/vw,y:nose.y/vh};
         const moved=Math.hypot(nose.x/vw-noseStart.x,nose.y/vh-noseStart.y)>0.06;
         if(!liveness){
-          steps[0].classList.remove("on");steps[1].classList.add("on");
           if(blinkPhase===0&&ear<0.2)blinkPhase=1;
           else if(blinkPhase===1&&ear>0.26)liveness=true;
           if(moved)liveness=true;
-          if(!liveness){setStatus("Wajah terdeteksi. Sekarang kedip sekali / gerakkan kepala sedikit…","ok");return}
         }
-        steps[1].classList.remove("on");steps[2].classList.add("on");
-        const descriptor=Array.from(det.descriptor);
-        if(mode==="enroll"){
-          goodFrames.push(descriptor);
-          setStatus("Bagus, tahan posisi… ("+goodFrames.length+"/3)","ok");
-          if(goodFrames.length>=3){
-            const avg=descriptor.map((_,i)=>goodFrames.reduce((t,f)=>t+f[i],0)/goodFrames.length);
-            finish({ok:true,descriptor:avg,liveness:true});
-          }
-          return;
-        }
-        goodFrames.push(descriptor);
-        if(goodFrames.length<2){setStatus("Wajah terdeteksi, tahan posisi…","ok");return}
-        const avgDesc=descriptor.map((_,i)=>goodFrames.reduce((t,f)=>t+f[i],0)/goodFrames.length);
-        goodFrames=[];
-        const dist=faceDistance(avgDesc,e.faceTemplate),th=faceThreshold();
-        if(dist<=th){
-          setStatus("Wajah cocok. Memeriksa lokasi GPS…","ok");
-          finish({ok:true,descriptor,distance:Math.round(dist*1000)/1000,similarity:faceSimilarity(dist),liveness:true});
-        }else{
-          const now=Date.now();
-          if(now-lastMismatchAt>1500){mismatch++;lastMismatchAt=now}
-          setStatus("Wajah tidak cocok dengan data "+e.name+" (jarak "+dist.toFixed(2)+" > ambang "+th.toFixed(2)+"). Percobaan "+mismatch+"/3 — pastikan yang absen orangnya sendiri.","bad");
-          if(mismatch>=3)finish({ok:false,reason:"mismatch",distance:Math.round(dist*1000)/1000});
-        }
+        refreshBtn();
+        if(verifying)return;
+        if(pending&&liveness){capture();return}
+        setStatus(liveness?"Wajah terdeteksi ✓ — tekan "+btnLabel
+          :"Wajah terdeteksi — kedip sekali, lalu tekan "+btnLabel,"ok");
       }catch(err){console.warn("Scan wajah:",err&&err.message)}
       finally{busy=false}
     },350);
@@ -1091,13 +1171,34 @@ function enrollFace(e,after){
     if(after)after(true);else render();
   }});
 }
-function getGpsPosition(){
+/* HADIRKU-GPS-FIX-v1: ambil beberapa sampel GPS (watchPosition) dan pakai
+   yang akurasinya terbaik — sampel pertama di dalam gedung sering meleset
+   ratusan meter. Berhenti cepat bila akurasi sudah bagus. */
+function getGpsPosition(onProgress){
   return new Promise(resolve=>{
     if(!navigator.geolocation)return resolve({ok:false,reason:"GPS tidak tersedia di perangkat/browser ini"});
-    navigator.geolocation.getCurrentPosition(
-      pos=>resolve({ok:true,lat:pos.coords.latitude,lng:pos.coords.longitude,accuracy:Math.round(pos.coords.accuracy||0)}),
-      err=>resolve({ok:false,reason:err&&err.code===1?"Izin lokasi ditolak. Izinkan lokasi di pengaturan browser/HP, lalu coba lagi.":"Lokasi GPS gagal didapat. Aktifkan GPS dan coba di tempat terbuka."}),
-      {enableHighAccuracy:true,timeout:10000,maximumAge:30000});
+    const samples=[];let done=false;const started=Date.now();
+    const finish=()=>{if(done)return;done=true;
+      try{navigator.geolocation.clearWatch(watchId)}catch(e){}
+      const best=bestGpsSample(samples);
+      if(best)resolve({ok:true,lat:best.lat,lng:best.lng,accuracy:best.accuracy,samples:samples.length});
+      else resolve({ok:false,reason:lastErr||"Lokasi GPS gagal didapat. Aktifkan GPS dan coba di tempat terbuka."});};
+    let lastErr="";
+    const watchId=navigator.geolocation.watchPosition(
+      pos=>{
+        const s={lat:pos.coords.latitude,lng:pos.coords.longitude,accuracy:Math.round(pos.coords.accuracy||9999)};
+        samples.push(s);
+        const best=bestGpsSample(samples);
+        if(onProgress)onProgress(best,samples.length);
+        const waited=Date.now()-started;
+        if(best.accuracy<=30||(best.accuracy<=60&&waited>3500)||waited>8000)finish();
+      },
+      err=>{
+        if(err&&err.code===1){lastErr="Izin lokasi ditolak. Izinkan lokasi di pengaturan browser/HP, lalu coba lagi.";finish();}
+        else lastErr="Lokasi GPS gagal didapat. Aktifkan GPS dan coba di tempat terbuka.";
+      },
+      {enableHighAccuracy:true,timeout:12000,maximumAge:0});
+    setTimeout(finish,9000);
   });
 }
 
@@ -1135,9 +1236,9 @@ function vDashboard(){
     </div></div>
     <div class="card"><h3 class="sec">Alur Absensi</h3>
       <ol style="margin:8px 0 0 19px;display:grid;gap:8px" class="small">
-        <li>Buka <b>Absensi</b>, pilih pekerja yang belum absen (mis. Putu), pilih waktu <b>8 jam lalu</b>, absen <b>Masuk</b>.</li>
-        <li>Ganti project tujuan, pilih waktu <b>4 jam lalu</b>, tekan <b>Pindah Project</b>.</li>
-        <li>Pilih waktu <b>sekarang</b>, absen <b>Pulang</b> — upah hari itu terbagi menurut jam.</li>
+        <li>Buka <b>Absensi</b>, pilih pekerja, absen <b>Masuk</b> — scan wajah lalu GPS dicek ke radius project.</li>
+        <li>Bila pindah lokasi kerja, ganti project tujuan lalu tekan <b>Pindah Project</b>.</li>
+        <li>Selesai kerja absen <b>Pulang</b> — upah hari itu terbagi menurut jam di tiap project.</li>
         <li>Lihat <b>Dashboard</b> biaya project berubah, lalu <b>Gaji & Kasbon</b> untuk slip gajinya.</li>
       </ol>
       <div class="note amber" style="margin-top:13px">Presensi scan wajah + kedip, GPS geofence radius project, wajah tidak cocok / luar radius ditolak & tercatat.</div>
@@ -1146,7 +1247,7 @@ function vDashboard(){
   </div>`;
 }
 
-let absenState={employeeId:4,projectId:3,type:"masuk",distance:48,timeMode:"now"};
+let absenState={employeeId:4,projectId:3,type:"masuk",distance:48};
 function openSegment(employeeId){
   const evs=S.attendance.filter(a=>a.employeeId===employeeId&&a.dateKey===todayKey()&&(a.status==="diterima"||a.status==="terlambat")).sort((a,b)=>a.id-b.id);
   let open=null;for(const a of evs){open=a.type==="pulang"?null:a}
@@ -1184,15 +1285,12 @@ function vAbsen(){
       <div><label class="lab">Project tujuan</label><select id="abProj">${S.projects.map(x=>`<option value="${x.id}" ${x.id===p.id?"selected":""}>${esc(x.name)} (radius ${x.radiusM} m)</option>`).join("")}</select></div>
       <div class="full"><label class="lab">Jenis absen</label><div class="seg" id="abType">
         ${[["masuk","Masuk"],["pindah","Pindah Project"],["pulang","Pulang"]].map(([v,l])=>`<button type="button" data-t="${v}" class="${absenState.type===v?"on":""}">${l}</button>`).join("")}</div></div>
-      <div class="full"><label class="lab">Waktu absen</label><div class="seg" id="abTime">
-        ${[["now","Sekarang"],["-4","4 jam lalu"],["-8","8 jam lalu"]].map(([v,l])=>`<button type="button" data-t="${v}" class="${absenState.timeMode===v?"on":""}">${l}</button>`).join("")}</div>
-        <div class="small muted" style="margin-top:5px">Pilih waktu pencatatan absensi.</div></div>
       ${isEmp?"":`<div><label class="lab">Jarak manual (m) — hanya bila GPS gagal, khusus admin</label><input type="number" id="abDist" min="0" max="99999" value="${absenState.distance}"></div>`}
       <div><label class="lab">Status pekerja hari ini</label><div style="padding:10px 0">${open?`<span class="pill p-green">Sedang kerja</span> <span class="small">di ${esc(proj(open.projectId)?.name||"-")} sejak ${open.time}</span>`:`<span class="pill p-grey">Belum masuk / sudah pulang</span>`}</div></div>
     </div>
     <div class="switchrow"><div><b>Verifikasi wajah ${wajib?"(wajib)":"(tidak wajib)"}</b><div class="small muted">${terdaftar?"Wajah "+esc(e.name)+" sudah terdaftar"+(e.faceLocalOnly?" di perangkat ini":"")+". Scan saat absen, ambang cocok ≤ "+faceThreshold().toFixed(2)+".":"Wajah "+esc(e.name)+" belum terdaftar. Daftarkan dulu sebelum absen."}</div></div>
       ${terdaftar?`<span class="pill p-green">Terdaftar</span>`:`<span class="pill p-amber">Belum daftar</span>`}</div>
-    <div class="switchrow"><div><b>Lokasi GPS</b><div class="small muted">Dicek otomatis sesudah wajah cocok. Di luar radius ${p.radiusM} m = ditolak & tercatat.</div></div><span class="pill p-blue">Otomatis</span></div>
+    <div class="switchrow"><div><b>Lokasi GPS</b><div class="small muted">Dicek otomatis sesudah wajah cocok ke titik ${esc(p.name)} (radius ${p.radiusM} m), dengan toleransi akurasi GPS. Di luar radius = ditolak.</div></div><span class="pill p-blue">Otomatis</span></div>
     ${terdaftar?"":`<button class="btn ghost" id="abEnroll" style="width:100%;padding:13px;margin-top:13px">Daftarkan Wajah ${esc(e.name)} Dulu</button>`}
     <button class="btn" id="abSubmit" style="width:100%;padding:14px;margin-top:13px" ${wajib&&!terdaftar?"disabled":""}>${wajib?"Mulai Absen — Scan Wajah":"Absen Tanpa Wajah"} · ${typeLabel(absenState.type)} — ${esc(e.name)}</button>
     ${wajib&&!terdaftar?`<div class="small muted" style="margin-top:7px;text-align:center">Absen terkunci sampai wajah terdaftar (pengaturan admin: wajah wajib).</div>`:""}
@@ -1209,13 +1307,12 @@ function bindAbsen(){
   const abEmpEl=document.getElementById("abEmp");if(abEmpEl)abEmpEl.onchange=e=>{absenState.employeeId=+e.target.value;const x=emp(absenState.employeeId);if(x)absenState.projectId=x.projectId;rerender()};
   document.getElementById("abProj").onchange=e=>{absenState.projectId=+e.target.value};
   document.querySelectorAll("#abType button").forEach(b=>b.onclick=()=>{absenState.type=b.dataset.t;rerender()});
-  document.querySelectorAll("#abTime button").forEach(b=>b.onclick=()=>{absenState.timeMode=b.dataset.t;rerender()});
   const enrollBtn=document.getElementById("abEnroll");
   if(enrollBtn)enrollBtn.onclick=()=>{const e=emp(absenState.employeeId);if(e)enrollFace(e,ok=>{if(ok)rerender()})};
   document.getElementById("abSubmit").onclick=async()=>{
     const e=applyLocalFaceTemplate(emp(absenState.employeeId)),p=proj(absenState.projectId);
     if(!e||!p){toast("Data pekerja/project sudah berubah — halaman dimuat ulang");render();return}
-    const when=witaNow();if(absenState.timeMode!=="now")when.setHours(when.getHours()+ +absenState.timeMode);
+    const when=witaNow(); /* waktu absen selalu sekarang — pilihan 4/8 jam lalu dihapus atas permintaan Yudha */
     const time=timeLabel(when),open=openSegment(e.id);
     const result=document.getElementById("abResult");
     const fail=msg=>{result.innerHTML=`<div class="err">${msg}</div>`};
@@ -1226,7 +1323,7 @@ function bindAbsen(){
     let faceInfo=null;
     if(faceRequired()){
       if(!hasFaceTemplate(e))return fail("Wajah "+esc(e.name)+" belum terdaftar. Daftarkan wajah dulu, baru absen.");
-      const res=await new Promise(done=>openFaceScan({mode:"verify",employee:e,onDone:done}));
+      const res=await new Promise(done=>openFaceScan({mode:"verify",employee:e,project:p,type:absenState.type,onDone:done}));
       if(!res.ok){
         if(res.reason==="mismatch"){
           S.attendance.push({id:S.nextAtt++,employeeId:e.id,type:absenState.type,status:"ditolak_wajah",dateKey:todayKey(),time,projectId:p.id,distanceM:0,face:faceSimilarity(res.distance||1),faceDistance:res.distance,faceVerified:false});
@@ -1237,34 +1334,78 @@ function bindAbsen(){
       }
       faceInfo=res;
     }
-    /* Langkah 3: lokasi GPS otomatis ke radius project */
-    result.innerHTML=`<div class="note">Wajah ${faceInfo?"cocok":"dilewati (tidak wajib)"}. Memeriksa lokasi GPS…</div>`;
-    const gps=await getGpsPosition();
-    let dist,gpsNote="";
-    if(gps.ok&&p.lat&&p.lng){
-      dist=haversineM(gps.lat,gps.lng,p.lat,p.lng);
-      gpsNote="GPS akurasi ±"+gps.accuracy+" m";
-    }else{
-      const manualEl=document.getElementById("abDist");
-      if(manualEl){
-        dist=Math.max(0,+manualEl.value||0);absenState.distance=dist;
-        gpsNote="GPS gagal ("+(gps.ok?"koordinat project belum diisi":gps.reason)+") — admin memakai jarak manual "+dist+" m";
-      }else{
-        return fail((gps.ok?"Koordinat project "+esc(p.name)+" belum diisi admin.":esc(gps.reason))+" Absen tidak dicatat.");
+    /* Langkah 3: lokasi GPS otomatis ke radius project.
+       HADIRKU-GPS-FIX-v1: beberapa sampel, akurasi terbaik, toleransi
+       akurasi, dan bila masih di luar radius tampilkan jarak/akurasi/
+       radius + tombol Coba Lagi Lokasi (tanpa scan wajah ulang) sebelum
+       penolakan dicatat. */
+    const record=(dist,verdict,gpsNote)=>{
+      let status="diterima";
+      if(!verdict.ok)status="ditolak_luar_radius";
+      else if(absenState.type==="masuk"&&tmin(time)>tmin(e.shiftStart)+5)status="terlambat";
+      S.attendance.push({id:S.nextAtt++,employeeId:e.id,type:absenState.type,status,dateKey:todayKey(),time,projectId:p.id,distanceM:dist,
+        gpsAccuracyM:verdict.accuracyM,effectiveDistanceM:verdict.effectiveM,
+        face:faceInfo?faceInfo.similarity:null,faceDistance:faceInfo?faceInfo.distance:null,faceVerified:!!faceInfo,liveness:faceInfo?true:null});
+      save();
+      const ok=status==="diterima"||status==="terlambat";
+      toast(ok?typeLabel(absenState.type)+" tercatat untuk "+e.name:"Absen ditolak & tercatat: luar radius");
+      rerender();
+      if(ok){
+        const tgl=witaNow().toLocaleDateString("id-ID",{timeZone:"Asia/Makassar",weekday:"long",day:"numeric",month:"long",year:"numeric"});
+        const judul=absenState.type==="pulang"?"Berhasil Absen Keluar":absenState.type==="pindah"?"Berhasil Pindah Project":"Berhasil Absen Masuk";
+        document.getElementById("modalRoot").innerHTML=`<div class="modal"><div class="box" style="max-width:420px;text-align:center">
+          <div class="success-check"><svg viewBox="0 0 24 24" width="44" height="44" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5 9.5 18 20 6.5"/></svg></div>
+          <h3 class="sec" style="font-size:21px">${judul}</h3>
+          <p style="margin:10px 0 4px"><b>${esc(e.name)}</b> · ${esc(p.name)}</p>
+          <p class="muted" style="margin:0 0 6px">${esc(tgl)} · jam ${time} WITA</p>
+          <p class="small muted" style="margin:0 0 16px">Jarak ${dist} m dari titik project (radius ${p.radiusM} m)${faceInfo?" · wajah cocok":""}${status==="terlambat"?" · tercatat terlambat":""}</p>
+          <button class="presensi-btn masuk" id="successOk" type="button">Selesai</button>
+        </div></div>`;
+        document.getElementById("successOk").onclick=()=>{document.getElementById("modalRoot").innerHTML=""};
       }
-    }
-    let status="diterima";
-    if(dist>p.radiusM)status="ditolak_luar_radius";
-    else if(absenState.type==="masuk"&&tmin(time)>tmin(e.shiftStart)+5)status="terlambat";
-    S.attendance.push({id:S.nextAtt++,employeeId:e.id,type:absenState.type,status,dateKey:todayKey(),time,projectId:p.id,distanceM:dist,
-      face:faceInfo?faceInfo.similarity:null,faceDistance:faceInfo?faceInfo.distance:null,faceVerified:!!faceInfo,liveness:faceInfo?true:null});
-    save();
-    const ok=status==="diterima"||status==="terlambat";
-    toast(ok?typeLabel(absenState.type)+" tercatat untuk "+e.name:"Absen ditolak & tercatat: luar radius");
-    rerender();
-    document.getElementById("abResult").innerHTML=ok
-      ?`<div class="note"><b>${typeLabel(absenState.type)} diterima</b> — ${esc(e.name)} di ${esc(p.name)} jam ${time}, jarak ${dist} m dari titik (radius ${p.radiusM} m)${faceInfo?", wajah cocok (jarak "+faceInfo.distance+" ≤ "+faceThreshold().toFixed(2)+")":""}. <span class="muted">${esc(gpsNote)}</span></div>`
-      :`<div class="err"><b>Absen ditolak & tercatat</b> — jarak ${dist} m di luar radius ${p.radiusM} m di ${esc(p.name)} jam ${time}. <span>${esc(gpsNote)}</span></div>`;
+      document.getElementById("abResult").innerHTML=ok
+        ?`<div class="note"><b>${typeLabel(absenState.type)} diterima</b> — ${esc(e.name)} di ${esc(p.name)} jam ${time}, jarak terukur ${dist} m dari titik project (radius ${p.radiusM} m)${verdict.usedTolerance?", diterima dengan toleransi akurasi GPS ±"+verdict.accuracyM+" m (jarak efektif "+verdict.effectiveM+" m)":""}${faceInfo?", wajah cocok":""}. <span class="muted">${esc(gpsNote)}</span></div>`
+        :`<div class="err"><b>Absen ditolak & tercatat</b> — jarak terukur ${dist} m, akurasi GPS ±${verdict.accuracyM} m, jarak efektif ${verdict.effectiveM} m, masih di luar radius ${p.radiusM} m dari titik ${esc(p.name)} jam ${time}. <span>${esc(gpsNote)}</span></div>`;
+    };
+    const attemptGps=async()=>{
+      result.innerHTML=`<div class="note">Wajah ${faceInfo?"cocok":"dilewati (tidak wajib)"}. Memeriksa lokasi GPS… <span class="muted" id="gpsProg">mencari sinyal, tunggu sebentar</span></div>`;
+      const gps=await getGpsPosition((best,n)=>{
+        const el=document.getElementById("gpsProg");
+        if(el)el.textContent="sampel "+n+", akurasi terbaik ±"+best.accuracy+" m…";
+      });
+      let dist,gpsNote="",accuracy=0;
+      if(gps.ok&&p.lat&&p.lng){
+        dist=haversineM(gps.lat,gps.lng,p.lat,p.lng);
+        accuracy=gps.accuracy;
+        gpsNote="GPS "+(gps.samples||1)+" sampel, akurasi terbaik ±"+gps.accuracy+" m"+(gps.accuracy>80?" (akurasi rendah — di dalam gedung GPS sering meleset)":"");
+      }else{
+        const manualEl=document.getElementById("abDist");
+        if(manualEl){
+          dist=Math.max(0,+manualEl.value||0);absenState.distance=dist;
+          gpsNote="GPS gagal ("+(gps.ok?"koordinat project belum diisi":gps.reason)+") — admin memakai jarak manual "+dist+" m";
+          return record(dist,gpsVerdict(dist,0,p.radiusM),gpsNote);
+        }
+        result.innerHTML=`<div class="err">${gps.ok?"Koordinat project "+esc(p.name)+" belum diisi admin. Minta admin mengisi titik project (menu Project → Pakai Lokasi Saya Sekarang).":esc(gps.reason)} Absen belum dicatat.</div>
+          <button class="btn ghost" id="gpsRetry" style="width:100%;padding:12px;margin-top:10px">Coba Lagi Lokasi</button>`;
+        document.getElementById("gpsRetry").onclick=attemptGps;
+        return;
+      }
+      const verdict=gpsVerdict(dist,accuracy,p.radiusM);
+      if(verdict.ok)return record(dist,verdict,gpsNote);
+      /* Di luar radius: jangan langsung catat ditolak — beri kesempatan
+         coba lagi (GPS dalam gedung sering membaik di sampel berikutnya),
+         wajah tidak perlu discan ulang. */
+      result.innerHTML=`<div class="err"><b>Di luar radius ${esc(p.name)}</b><br>
+        Jarak terukur <b>${dist} m</b> dari titik project · akurasi GPS <b>±${accuracy} m</b> · jarak efektif <b>${verdict.effectiveM} m</b> · radius absen <b>${p.radiusM} m</b>.<br>
+        <span class="small">Kalau Anda memang sudah di lokasi, GPS di dalam gedung bisa meleset — pindah sedikit ke area lebih terbuka lalu coba lagi. Bila titik project-nya yang salah, admin bisa membetulkannya di menu Project → Pakai Lokasi Saya Sekarang.</span></div>
+        <div class="row" style="margin-top:10px;flex-wrap:wrap">
+          <button class="btn" id="gpsRetry" style="flex:1;padding:12px">Coba Lagi Lokasi</button>
+          <button class="btn ghost" id="gpsRecordReject" style="flex:1;padding:12px">Catat Ditolak</button>
+        </div>`;
+      document.getElementById("gpsRetry").onclick=attemptGps;
+      document.getElementById("gpsRecordReject").onclick=()=>record(dist,verdict,gpsNote);
+    };
+    await attemptGps();
   };
 }
 
@@ -1274,16 +1415,20 @@ function vProject(){
   return `<div class="grid g2">
   <div class="card"><h3 class="sec">Master Project & Lokasi</h3><p class="small muted" style="margin-bottom:12px">Tiap project punya koordinat, radius absen, dan anggaran upah. Pekerja bisa pindah project di tengah hari; biaya tenaga dialokasikan menurut jam.</p>
   <div class="tblwrap"><table><thead><tr><th>Project</th><th>Radius</th><th>Anggaran upah</th><th>Biaya ${period()}</th><th></th></tr></thead><tbody>
-  ${costs.map(({p,cost})=>`<tr><td><b>${esc(p.name)}</b><br><span class="small muted">${esc(p.address)}<br>${p.lat}, ${p.lng}</span></td><td>${p.radiusM} m</td><td>${rp(p.budgetIdr)}</td><td>${rp(cost)}</td><td><button class="btn ghost small" data-editproj="${p.id}">Ubah</button></td></tr>`).join("")}
+  ${costs.map(({p,cost})=>`<tr><td><b>${esc(p.name)}</b><br><span class="small muted">${esc(p.address)}<br>${p.lat}, ${p.lng}${p.lat&&p.lng?` · <a href="https://www.google.com/maps?q=${p.lat},${p.lng}" target="_blank" rel="noopener">lihat peta</a>`:""}</span></td><td>${p.radiusM} m</td><td>${rp(p.budgetIdr)}</td><td>${rp(cost)}</td><td><button class="btn ghost small" data-editproj="${p.id}">Ubah</button></td></tr>`).join("")}
   </tbody></table></div></div>
   <div class="card"><h3 class="sec" id="projFormTitle">Tambah Project</h3>
+  <p class="small muted" style="margin-top:6px">Titik project harus persis di lokasi kerja. Cara termudah: admin berdiri di lokasi project, tekan <b>Pakai Lokasi Saya Sekarang</b>, lalu Simpan. Untuk hotel/kawasan besar radius <b>300–500 m</b> disarankan.</p>
   <form id="projForm" class="formgrid" style="margin-top:12px">
     <input type="hidden" id="pfId">
     <div class="full"><label class="lab">Nama project</label><input type="text" id="pfName" required placeholder="cth. Hotel Sanur"></div>
     <div class="full"><label class="lab">Alamat</label><input type="text" id="pfAddr" placeholder="cth. Sanur, Denpasar Selatan"></div>
     <div><label class="lab">Latitude</label><input type="text" id="pfLat" placeholder="-8.68828"></div>
     <div><label class="lab">Longitude</label><input type="text" id="pfLng" placeholder="115.26251"></div>
-    <div><label class="lab">Radius absen (m)</label><input type="number" id="pfRadius" min="20" max="5000" value="250"></div>
+    <div class="full"><button class="btn ghost" type="button" id="pfUseMyLoc" style="width:100%;padding:12px">Pakai Lokasi Saya Sekarang</button>
+      <div class="small muted" id="pfLocNote" style="margin-top:6px">Mengisi latitude/longitude dari GPS perangkat ini. <a href="#" id="pfMapLink" target="_blank" rel="noopener" class="hidden">Lihat titik di peta</a></div></div>
+    <div><label class="lab">Radius absen (m)</label><input type="number" id="pfRadius" min="20" max="5000" value="250">
+      <div class="small muted" style="margin-top:4px">Hotel/kawasan besar: 300–500 m. Kantor kecil: 100–200 m.</div></div>
     <div><label class="lab">Anggaran upah (Rp)</label><input type="number" id="pfBudget" min="0" step="500000" value="20000000"></div>
     <div class="full row"><button class="btn" type="submit">Simpan Project</button><button class="btn ghost hidden" type="button" id="pfCancel">Batal ubah</button></div>
   </form></div></div>`;
@@ -1297,10 +1442,32 @@ function bindProject(){
     document.getElementById("pfCancel").classList.remove("hidden");window.scrollTo({top:0,behavior:"smooth"});
   });
   document.getElementById("pfCancel").onclick=()=>render();
+  const updMapLink=()=>{
+    const link=document.getElementById("pfMapLink");
+    const la=parseFloat(pfLat.value),ln=parseFloat(pfLng.value);
+    if(link&&la&&ln){link.href="https://www.google.com/maps?q="+la+","+ln;link.classList.remove("hidden")}
+    else if(link)link.classList.add("hidden");
+  };
+  pfLat.oninput=updMapLink;pfLng.oninput=updMapLink;updMapLink();
+  document.querySelectorAll("[data-editproj]").forEach(b=>b.addEventListener("click",()=>setTimeout(updMapLink,0)));
+  document.getElementById("pfUseMyLoc").onclick=async()=>{
+    const btn=document.getElementById("pfUseMyLoc"),note=document.getElementById("pfLocNote");
+    btn.disabled=true;btn.textContent="Mencari lokasi GPS…";
+    const gps=await getGpsPosition((best,n)=>{btn.textContent="Mencari lokasi GPS… akurasi ±"+best.accuracy+" m"});
+    btn.disabled=false;btn.textContent="Pakai Lokasi Saya Sekarang";
+    if(!gps.ok){note.innerHTML=esc(gps.reason);toast("Lokasi gagal didapat");return}
+    pfLat.value=gps.lat.toFixed(6);pfLng.value=gps.lng.toFixed(6);
+    if((+pfRadius.value||0)<300)pfRadius.value=500;
+    updMapLink();
+    note.innerHTML="Titik diisi dari GPS Anda, akurasi ±"+gps.accuracy+" m ("+(gps.samples||1)+" sampel). Radius diset "+pfRadius.value+" m — sesuaikan bila perlu, lalu tekan Simpan Project. <a href=\"https://www.google.com/maps?q="+gps.lat+","+gps.lng+"\" target=\"_blank\" rel=\"noopener\">Lihat titik di peta</a>";
+    toast("Titik project diisi dari lokasi Anda — jangan lupa Simpan");
+  };
   form.onsubmit=e=>{e.preventDefault();
     const data={name:pfName.value.trim(),address:pfAddr.value.trim()||"-",lat:parseFloat(pfLat.value)||0,lng:parseFloat(pfLng.value)||0,
       radiusM:Math.min(5000,Math.max(20,+pfRadius.value||250)),budgetIdr:Math.max(0,+pfBudget.value||0)};
     if(!data.name)return;
+    if(data.lat&&(data.lat<-90||data.lat>90)||data.lng&&(data.lng<-180||data.lng>180)){toast("Latitude/longitude tidak valid — cek lagi, atau pakai tombol Pakai Lokasi Saya Sekarang");return}
+    if(data.lat>0&&data.lng>0&&data.lat<20){toast("Latitude positif — untuk Bali latitude harus negatif (cth. -8.78575). Cek jangan sampai tertukar.");return}
     if(pfId.value)Object.assign(proj(+pfId.value),data);else S.projects.push({id:S.nextProj++,...data});
     save();toast("Project tersimpan");render();
   };

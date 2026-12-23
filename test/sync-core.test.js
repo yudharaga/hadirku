@@ -110,3 +110,37 @@ core3.cascadeDeleteEmployee(S5,4);
 assert.strictEqual(S5.employees.length,1);
 assert.strictEqual(S5.employees[0].id,5); assert.ok(!JSON.stringify(S5).includes("Putu"), "pekerja + template wajahnya ikut hilang");
 console.log("SEMUA TES LULUS (termasuk wajah: jarak, kedip EAR, GPS haversine, cascade template)");
+
+// 8. GPS fix (HADIRKU-GPS-FIX-v1): titik Mövenpick lama meleset, toleransi akurasi
+const core4 = vm.runInNewContext(core + ";({haversineM,gpsVerdict,bestGpsSample,fixKnownProjectCoords})");
+// Titik lama seed vs hotel asli (Jl. Wanagiri No.1): ±736 m — penyebab Yudha
+// ditolak radius 300 m padahal di dalam hotel.
+const dOld = core4.haversineM(-8.78182,115.15838,-8.78575,115.16377);
+assert.ok(dOld > 650 && dOld < 850, "titik lama meleset jauh: "+dOld);
+assert.strictEqual(core4.haversineM(-8.78575,115.16377,-8.78575,115.16377), 0);
+// Di dalam kawasan hotel (geser ~0,0015° ≈ 170 m) masih dalam radius 500
+assert.ok(core4.haversineM(-8.78575,115.16377,-8.78440,115.16460) < 500);
+// Migrasi hanya titik lama persis; titik custom admin tidak disentuh
+const S6={projects:[
+  {id:2,name:"Hotel Mövenpick Jimbaran",address:"Jimbaran, Kuta Selatan, Badung",lat:-8.78182,lng:115.15838,radiusM:300},
+  {id:9,name:"Hotel Mövenpick Cabang",lat:-8.70000,lng:115.20000,radiusM:150},
+  {id:3,name:"Hotel Seminyak",lat:-8.78182,lng:115.15838,radiusM:250}]};
+assert.strictEqual(core4.fixKnownProjectCoords(S6),1);
+assert.strictEqual(S6.projects[0].lat,-8.78575); assert.strictEqual(S6.projects[0].lng,115.16377);
+assert.strictEqual(S6.projects[0].radiusM,500);
+assert.strictEqual(S6.projects[1].lat,-8.7,"titik custom tidak diubah");
+assert.strictEqual(S6.projects[2].lat,-8.78182,"project lain tidak diubah");
+assert.strictEqual(core4.fixKnownProjectCoords(S6),0,"idempoten");
+// Toleransi akurasi: jarak 420, akurasi 150, radius 300 -> efektif 270 diterima
+let v=core4.gpsVerdict(420,150,300);
+assert.strictEqual(v.ok,true); assert.strictEqual(v.effectiveM,270); assert.strictEqual(v.usedTolerance,true);
+// Di dalam radius tanpa toleransi
+v=core4.gpsVerdict(120,20,300); assert.strictEqual(v.ok,true); assert.strictEqual(v.usedTolerance,false);
+// Jauh beneran tetap ditolak; kredit akurasi dibatasi 250 m
+v=core4.gpsVerdict(736,40,300); assert.strictEqual(v.ok,false);
+v=core4.gpsVerdict(2000,5000,300); assert.strictEqual(v.ok,false,"GPS sangat buruk tidak meloloskan dari jauh");
+assert.strictEqual(v.creditM,250); assert.strictEqual(v.lowAccuracy,true);
+// Sampel terbaik = akurasi terkecil
+assert.strictEqual(core4.bestGpsSample([{accuracy:300},{accuracy:25},{accuracy:90}]).accuracy,25);
+assert.strictEqual(core4.bestGpsSample([]),null);
+console.log("SEMUA TES GPS LULUS (titik Mövenpick, toleransi akurasi, sampel terbaik)");
