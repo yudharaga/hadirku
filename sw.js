@@ -1,6 +1,6 @@
 /* HadirKu PWA — service worker
    Naikkan versi cache ini tiap deploy supaya versi lama tidak terkunci. */
-const CACHE = "hadirku-pwa-v21";
+const CACHE = "hadirku-pwa-v22";
 const APP_SHELL = [
   "./",
   "./index.html",
