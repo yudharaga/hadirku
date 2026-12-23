@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>HadirKu — Absensi, Project & Payroll</title>
 <meta name="description" content="HadirKu: absensi wajah dan GPS, master project, biaya tenaga, gaji, kasbon, dan slip gaji.">
-<!-- HADIRKU-LOGIN-CLEAN-v1 · HADIRKU-GLASS-v1 · HADIRKU-PROJECT-PAYROLL-v1 · HADIRKU-PWA-v4 · HADIRKU-CLEAN-LABEL-v1 · HADIRKU-NO-PRICE-v1 -->
+<!-- HADIRKU-NAV-FIX-v1 · HADIRKU-LOGIN-CLEAN-v1 · HADIRKU-GLASS-v1 · HADIRKU-PROJECT-PAYROLL-v1 · HADIRKU-PWA-v4 · HADIRKU-CLEAN-LABEL-v1 · HADIRKU-NO-PRICE-v1 -->
 <meta name="theme-color" content="#0b2a4a">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -199,6 +199,34 @@ body.login-swap .login-form{animation:formSwap .55s cubic-bezier(.4,0,.2,1)}
 .login-form h1{text-align:center;margin-bottom:6px}
 .login-form .install-box{background:none;border:none;backdrop-filter:none;-webkit-backdrop-filter:none;padding:0;text-align:center}
 @media(max-width:900px){.login-brand{min-height:170px;padding:36px 28px 64px}.login-brand .logo{font-size:44px}.login-form{padding:30px 24px 34px}}
+
+/* HADIRKU-NAV-FIX-v1: akun terhubung di sidebar + Keluar tetap terlihat saat collapse */
+aside .foot{padding:8px 2px 2px}
+.side-account{background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.22);border-radius:18px;padding:12px;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+.side-account .acc-row{display:flex;align-items:center;gap:10px;min-width:0}
+.side-account .avatar{border:2px solid rgba(255,255,255,.45);box-shadow:0 6px 16px rgba(4,10,24,.35)}
+.side-account .acc-text{min-width:0;flex:1}
+.side-account .acc-name{color:#fff;font-weight:800;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.side-account .acc-meta{color:#bcd6f2;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.side-account .acc-status{display:flex;align-items:center;gap:6px;color:#86efac;font-size:11.5px;font-weight:700;margin-top:3px}
+.side-account .acc-dot{width:8px;height:8px;border-radius:50%;background:#22c55e;box-shadow:0 0 0 3px rgba(34,197,94,.25);flex:0 0 8px}
+#logoutBtn{width:100%;margin-top:11px;gap:8px}
+#logoutBtn svg{width:16px;height:16px;flex:0 0 16px}
+body.side-collapsed aside .foot{display:block}
+body.side-collapsed .side-account{padding:8px 4px}
+body.side-collapsed .side-account .acc-row{justify-content:center}
+body.side-collapsed .side-account .acc-text{display:none}
+body.side-collapsed #logoutBtn{padding:10px 0}
+body.side-collapsed #logoutBtn .lb{display:none}
+@media(max-width:900px){
+ .topbar .row{flex-wrap:wrap;justify-content:flex-end}
+ .topbar .clock{font-size:12.5px}
+ body.side-collapsed .side-account{padding:12px}
+ body.side-collapsed .side-account .acc-row{justify-content:flex-start}
+ body.side-collapsed .side-account .acc-text{display:block}
+ body.side-collapsed #logoutBtn{padding:11px 16px}
+ body.side-collapsed #logoutBtn .lb{display:inline}
+}
 </style>
 </head>
 <body>
@@ -240,7 +268,14 @@ body.login-swap .login-form{animation:formSwap .55s cubic-bezier(.4,0,.2,1)}
     <div class="logo">Hadir<span>Ku</span></div>
     <div class="sub">Absensi · Project · Payroll</div>
     <div id="sideNav"></div>
-    <div class="foot"><div id="sideUser"></div>HadirKu — Absensi, Project & Payroll<br><button class="btn ghost small" id="logoutBtn" style="margin-top:8px">Keluar</button></div>
+    <div class="foot"><div class="side-account" id="sideAccount" title="Akun yang terhubung">
+      <div class="acc-row"><div id="sideAvatar"></div><div class="acc-text">
+        <div class="acc-name" id="sideName">—</div>
+        <div class="acc-meta" id="sideMeta">—</div>
+        <div class="acc-status"><span class="acc-dot"></span><span id="sideStatus">Terhubung</span></div>
+      </div></div>
+      <button class="btn ghost small" id="logoutBtn" type="button" title="Keluar" aria-label="Keluar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/></svg><span class="lb">Keluar</span></button>
+    </div></div>
   </aside>
   <main>
     <div class="topbar">
@@ -627,6 +662,9 @@ const activeAdmins=()=>S.users.filter(u=>u.role==="admin"&&u.active);
 const roleLabel=r=>r==="admin"?"Admin":"Karyawan";
 const emp=id=>S.employees.find(e=>e.id===id);
 const proj=id=>S.projects.find(p=>p.id===id);
+/* HADIRKU-NAV-FIX-v1: catatan lama bisa menunjuk pekerja yang sudah dihapus
+   (mis. pekerja contoh dibersihkan) — tampilkan placeholder, jangan crash. */
+const empDisplay=id=>emp(id)||{id,name:"Pekerja terhapus",position:"-",projectId:null,wageType:"harian",wageIdr:0,shiftStart:"08:00",shiftEnd:"17:00"};
 const period=()=>todayKey().slice(0,7);
 
 /* ---------- Hitung gaji ---------- */
@@ -718,15 +756,21 @@ function renderNav(){
   if(!NAV.some(n=>n.id===view))view=NAV[0].id;
   const chip=document.getElementById("currentUserChip");
   if(chip&&currentUser)chip.textContent=roleLabel(currentUser.role).toUpperCase()+" · "+currentUser.name;
-  const side=document.getElementById("sideUser");
-  if(side&&currentUser)side.innerHTML="<b style='color:#fff'>"+esc(currentUser.name)+"</b><br>@"+esc(currentUser.username)+" · "+roleLabel(currentUser.role)+"<br>";
+  if(currentUser){
+    const av=document.getElementById("sideAvatar");if(av)av.innerHTML=avatar({name:currentUser.name||"?"},42);
+    const nm=document.getElementById("sideName");if(nm)nm.textContent=currentUser.name||"-";
+    const mt=document.getElementById("sideMeta");if(mt)mt.textContent="@"+(currentUser.username||"-")+" · "+roleLabel(currentUser.role);
+    const st=document.getElementById("sideStatus");if(st)st.textContent=BACKEND_MODE?"Terhubung":"Terhubung (lokal)";
+    const acc=document.getElementById("sideAccount");
+    if(acc)acc.title=(currentUser.name||"")+" (@"+(currentUser.username||"")+") · "+roleLabel(currentUser.role)+" · Terhubung";
+  }
   document.getElementById("sideNav").innerHTML=NAV.map(n=>`<button class="navbtn ${view===n.id?"active":""}" data-nav="${n.id}"><span class="ic">${n.icon}</span><span class="lb">${n.label}</span></button>`).join("");
   document.getElementById("bottomNav").innerHTML=NAV.map(n=>`<button class="${view===n.id?"active":""}" data-nav="${n.id}"><span class="ic">${n.icon}</span><span class="lb">${n.label.split(" ")[0]}</span></button>`).join("");
   document.querySelectorAll("[data-nav]").forEach(b=>b.onclick=()=>{view=b.dataset.nav;render()});
 }
 const statusPill=s=>({diterima:'<span class="pill p-green">Diterima</span>',terlambat:'<span class="pill p-amber">Terlambat</span>',ditolak_fake_gps:'<span class="pill p-red">Fake GPS ditolak</span>',ditolak_luar_radius:'<span class="pill p-red">Luar radius ditolak</span>'}[s]||s);
 const typeLabel=t=>({masuk:"Absen Masuk",pulang:"Absen Pulang",pindah:"Pindah Project"}[t]||t);
-function avatar(e,size){return `<div class="avatar" style="background:${avColor(e.name)};width:${size||42}px;height:${size||42}px;font-size:${(size||42)*0.36}px">${initials(e.name)}</div>`}
+function avatar(e,size){const nm=(e&&e.name)||"?";return `<div class="avatar" style="background:${avColor(nm)};width:${size||42}px;height:${size||42}px;font-size:${(size||42)*0.36}px">${initials(nm)}</div>`}
 
 /* ---------- Views ---------- */
 function vDashboard(){
@@ -757,7 +801,7 @@ function vDashboard(){
   </div>
   <div class="grid g2" style="margin-top:15px">
     <div class="card"><h3 class="sec">Aktivitas Absensi Terakhir</h3><div class="feed">
-      ${feed.map(a=>{const e=emp(a.employeeId);return `<div class="item">${avatar(e,38)}<div style="flex:1"><b>${esc(e.name)}</b> <span class="muted small">· ${esc(e.position)}</span><br><span class="small">${typeLabel(a.type)} · ${esc(proj(a.projectId)?.name||"-")} · ${fmtDate(a.dateKey)} ${a.time} · jarak ${a.distanceM} m</span></div>${statusPill(a.status)}</div>`}).join("")}
+      ${feed.map(a=>{const e=empDisplay(a.employeeId);return `<div class="item">${avatar(e,38)}<div style="flex:1"><b>${esc(e.name)}</b> <span class="muted small">· ${esc(e.position)}</span><br><span class="small">${typeLabel(a.type)} · ${esc(proj(a.projectId)?.name||"-")} · ${fmtDate(a.dateKey)} ${a.time} · jarak ${a.distanceM} m</span></div>${statusPill(a.status)}</div>`}).join("")}
     </div></div>
     <div class="card"><h3 class="sec">Alur Absensi</h3>
       <ol style="margin:8px 0 0 19px;display:grid;gap:8px" class="small">
@@ -781,7 +825,23 @@ function openSegment(employeeId){
 function vAbsen(){
   const isEmp=currentUser&&currentUser.role==="karyawan";
   if(isEmp)absenState.employeeId=currentUser.employeeId;
-  const e=emp(absenState.employeeId),p=proj(absenState.projectId),open=openSegment(e.id);
+  /* HADIRKU-NAV-FIX-v1: pilihan lama bisa menunjuk pekerja/project yang
+     sudah dihapus — normalkan ke data yang masih ada, atau tampilkan
+     keadaan kosong yang jelas (dulu crash: halaman tidak muncul). */
+  if(!emp(absenState.employeeId)&&!isEmp&&S.employees.length)absenState.employeeId=S.employees[0].id;
+  if(!proj(absenState.projectId)){
+    const own=emp(absenState.employeeId);
+    absenState.projectId=(own&&proj(own.projectId))?own.projectId:(S.projects[0]?S.projects[0].id:null);
+  }
+  const e=emp(absenState.employeeId),p=proj(absenState.projectId);
+  if(!e||!p){
+    const msg=isEmp&&!e?"Data pekerja akun Anda belum terhubung. Hubungi admin untuk menghubungkan akun ini ke data pekerja."
+      :!S.employees.length?"Belum ada data pekerja. Tambahkan pekerja dulu di menu Pekerja, lalu kembali ke Absensi."
+      :"Belum ada data project. Tambahkan project dulu di menu Project, lalu kembali ke Absensi.";
+    return `<div class="card"><h3 class="sec">Absensi</h3><p class="small muted" style="margin:8px 0 14px">${msg}</p>
+    ${isEmp?"":`<div class="row" style="flex-wrap:wrap"><button class="btn" data-goto="pekerja">Ke Menu Pekerja</button><button class="btn ghost" data-goto="project">Ke Menu Project</button></div>`}</div>`;
+  }
+  const open=openSegment(e.id);
   return `<div class="grid g2">
   <div class="card">
     <div class="spread"><h3 class="sec">Absensi</h3><span class="badge">WAJAH + GPS</span></div>
@@ -804,12 +864,14 @@ function vAbsen(){
     <div id="abResult" style="margin-top:13px"></div>
   </div>
   <div class="card"><h3 class="sec">${isEmp?"Absensi Saya Hari Ini":"Absensi Hari Ini"}</h3><div class="feed">
-    ${S.attendance.filter(a=>a.dateKey===todayKey()&&(!isEmp||a.employeeId===e.id)).sort((a,b)=>b.id-a.id).map(a=>{const x=emp(a.employeeId);return `<div class="item">${avatar(x,38)}<div style="flex:1"><b>${esc(x.name)}</b><br><span class="small">${typeLabel(a.type)} · ${esc(proj(a.projectId)?.name||"-")} · ${a.time} · jarak ${a.distanceM} m</span></div>${statusPill(a.status)}</div>`}).join("")||'<p class="muted small">Belum ada absensi hari ini.</p>'}
+    ${S.attendance.filter(a=>a.dateKey===todayKey()&&(!isEmp||a.employeeId===e.id)).sort((a,b)=>b.id-a.id).map(a=>{const x=empDisplay(a.employeeId);return `<div class="item">${avatar(x,38)}<div style="flex:1"><b>${esc(x.name)}</b><br><span class="small">${typeLabel(a.type)} · ${esc(proj(a.projectId)?.name||"-")} · ${a.time} · jarak ${a.distanceM} m</span></div>${statusPill(a.status)}</div>`}).join("")||'<p class="muted small">Belum ada absensi hari ini.</p>'}
   </div></div></div>`;
 }
 function bindAbsen(){
+  document.querySelectorAll("[data-goto]").forEach(b=>b.onclick=()=>{view=b.dataset.goto;render()});
+  if(!document.getElementById("abProj"))return; // keadaan kosong: tidak ada form
   const rerender=()=>{document.getElementById("view").innerHTML=vAbsen();bindAbsen()};
-  const abEmpEl=document.getElementById("abEmp");if(abEmpEl)abEmpEl.onchange=e=>{absenState.employeeId=+e.target.value;const x=emp(absenState.employeeId);absenState.projectId=x.projectId;rerender()};
+  const abEmpEl=document.getElementById("abEmp");if(abEmpEl)abEmpEl.onchange=e=>{absenState.employeeId=+e.target.value;const x=emp(absenState.employeeId);if(x)absenState.projectId=x.projectId;rerender()};
   document.getElementById("abProj").onchange=e=>{absenState.projectId=+e.target.value};
   document.querySelectorAll("#abType button").forEach(b=>b.onclick=()=>{absenState.type=b.dataset.t;rerender()});
   document.querySelectorAll("#abTime button").forEach(b=>b.onclick=()=>{absenState.timeMode=b.dataset.t;rerender()});
@@ -817,6 +879,7 @@ function bindAbsen(){
   document.getElementById("swFake").onclick=()=>{absenState.fakeGps=!absenState.fakeGps;rerender()};
   document.getElementById("abSubmit").onclick=()=>{
     const e=emp(absenState.employeeId),p=proj(absenState.projectId);
+    if(!e||!p){toast("Data pekerja/project sudah berubah — halaman dimuat ulang");render();return}
     const dist=Math.max(0,+document.getElementById("abDist").value||0);absenState.distance=dist;
     const when=witaNow();if(absenState.timeMode!=="now")when.setHours(when.getHours()+ +absenState.timeMode);
     const time=timeLabel(when),open=openSegment(e.id);
@@ -950,7 +1013,7 @@ function vGaji(){
     <div class="full"><button class="btn" type="submit">Catat</button></div>
   </form></div>
   <div class="card"><h3 class="sec">Kasbon & Potongan Periode Ini</h3><div class="feed">
-    ${S.cash.filter(c=>c.dateKey.startsWith(gajiPeriod)).sort((a,b)=>b.id-a.id).map(c=>{const e=emp(c.employeeId);return `<div class="item">${avatar(e,36)}<div style="flex:1"><b>${esc(e.name)}</b> <span class="pill ${c.kind==="kasbon"?"p-amber":"p-grey"}">${c.kind}</span><br><span class="small muted">${fmtDate(c.dateKey)} · ${esc(c.note||"-")}</span></div><b>-${rp(c.amountIdr)}</b><button class="btn ghost small noprint" data-delcash="${c.id}">Hapus</button></div>`}).join("")||'<p class="muted small">Belum ada kasbon/potongan periode ini.</p>'}
+    ${S.cash.filter(c=>c.dateKey.startsWith(gajiPeriod)).sort((a,b)=>b.id-a.id).map(c=>{const e=empDisplay(c.employeeId);return `<div class="item">${avatar(e,36)}<div style="flex:1"><b>${esc(e.name)}</b> <span class="pill ${c.kind==="kasbon"?"p-amber":"p-grey"}">${c.kind}</span><br><span class="small muted">${fmtDate(c.dateKey)} · ${esc(c.note||"-")}</span></div><b>-${rp(c.amountIdr)}</b><button class="btn ghost small noprint" data-delcash="${c.id}">Hapus</button></div>`}).join("")||'<p class="muted small">Belum ada kasbon/potongan periode ini.</p>'}
   </div></div></div>`;
 }
 function bindGaji(){
@@ -998,7 +1061,7 @@ function vRekap(){
   <div class="row noprint"><input type="month" id="rekapMonthIn" value="${rekapMonth}" style="width:auto">
   <button class="btn green small" id="rekapExcel">Excel</button><button class="btn red small" id="rekapPdf">Cetak / PDF</button></div></div>
   <div class="tblwrap" style="margin-top:12px"><table><thead><tr><th>Tanggal</th><th>Jam</th><th>Pekerja</th><th>Jenis</th><th>Project</th><th>Jarak</th><th>Status</th></tr></thead><tbody>
-  ${rows.map(a=>{const e=emp(a.employeeId);return `<tr><td>${fmtDate(a.dateKey)}</td><td>${a.time}</td><td><b>${esc(e.name)}</b><br><span class="small muted">${esc(e.position)}</span></td><td>${typeLabel(a.type)}</td><td class="small">${esc(proj(a.projectId)?.name||"-")}</td><td>${a.distanceM} m</td><td>${statusPill(a.status)}</td></tr>`}).join("")||'<tr><td colspan="7" class="muted">Belum ada data bulan ini.</td></tr>'}
+  ${rows.map(a=>{const e=empDisplay(a.employeeId);return `<tr><td>${fmtDate(a.dateKey)}</td><td>${a.time}</td><td><b>${esc(e.name)}</b><br><span class="small muted">${esc(e.position)}</span></td><td>${typeLabel(a.type)}</td><td class="small">${esc(proj(a.projectId)?.name||"-")}</td><td>${a.distanceM} m</td><td>${statusPill(a.status)}</td></tr>`}).join("")||'<tr><td colspan="7" class="muted">Belum ada data bulan ini.</td></tr>'}
   </tbody></table></div></div>`;
 }
 function bindRekap(){
@@ -1006,7 +1069,7 @@ function bindRekap(){
   document.getElementById("rekapExcel").onclick=()=>{
     const rows=S.attendance.filter(a=>a.dateKey.startsWith(rekapMonth)).sort((a,b)=>a.dateKey.localeCompare(b.dateKey)||a.id-b.id);
     exportExcel("Rekap Absensi HadirKu "+rekapMonth,["Tanggal","Jam","Nama","Posisi","Jenis","Project","Jarak (m)","Status"],
-      rows.map(a=>{const e=emp(a.employeeId);return [a.dateKey,a.time,e.name,e.position,typeLabel(a.type),proj(a.projectId)?.name||"-",a.distanceM,a.status]}),
+      rows.map(a=>{const e=empDisplay(a.employeeId);return [a.dateKey,a.time,e.name,e.position,typeLabel(a.type),proj(a.projectId)?.name||"-",a.distanceM,a.status]}),
       "rekap-absensi-"+rekapMonth+".xls");
   };
   document.getElementById("rekapPdf").onclick=()=>window.print();
@@ -1158,7 +1221,9 @@ function bindPengajuanAdmin(){
 /* ---------- Halaman karyawan ---------- */
 const myEmp=()=>emp(currentUser.employeeId);
 function vBeranda(){
-  const e=myEmp(),open=openSegment(e.id);
+  const e=myEmp();
+  if(!e)return `<div class="card"><h3 class="sec">Halo, ${esc(currentUser.name||"")}</h3><p class="small muted" style="margin-top:8px">Data pekerja akun Anda belum terhubung. Hubungi admin untuk menghubungkan akun ini ke data pekerja.</p></div>`;
+  const open=openSegment(e.id);
   const today=S.attendance.filter(a=>a.employeeId===e.id&&a.dateKey===todayKey()).sort((a,b)=>b.id-a.id);
   const row=payroll(period()).find(r=>r.employee.id===e.id);
   const myReq=S.requests.filter(r=>r.employeeId===e.id).sort((a,b)=>b.id-a.id).slice(0,3);
@@ -1188,6 +1253,7 @@ function vBeranda(){
 function bindBeranda(){document.querySelectorAll("[data-goto]").forEach(b=>b.onclick=()=>{view=b.dataset.goto;render()})}
 function vRiwayat(){
   const e=myEmp();
+  if(!e)return `<div class="card"><h3 class="sec">Riwayat Absensi Saya</h3><p class="small muted" style="margin-top:8px">Data pekerja akun Anda belum terhubung. Hubungi admin.</p></div>`;
   const rows=S.attendance.filter(a=>a.employeeId===e.id).sort((a,b)=>b.dateKey.localeCompare(a.dateKey)||b.id-a.id).slice(0,80);
   return `<div class="card"><h3 class="sec">Riwayat Absensi Saya</h3>
   <p class="small muted" style="margin:6px 0 12px">Hanya catatan absensi Anda sendiri, termasuk percobaan yang ditolak.</p>
@@ -1197,7 +1263,9 @@ function vRiwayat(){
 }
 let gajiSayaPeriod=period();
 function vGajiSaya(){
-  const e=myEmp(),row=payroll(gajiSayaPeriod).find(r=>r.employee.id===e.id);
+  const e=myEmp();
+  if(!e)return `<div class="card"><h3 class="sec">Gaji Saya</h3><p class="small muted" style="margin-top:8px">Data pekerja akun Anda belum terhubung. Hubungi admin.</p></div>`;
+  const row=payroll(gajiSayaPeriod).find(r=>r.employee.id===e.id)||{fullDays:0,halfDays:0,netMin:0,grossPay:0,otMin:0,otPay:0,kasbon:0,potongan:0,netPay:0,paid:false};
   const cash=S.cash.filter(c=>c.employeeId===e.id&&c.dateKey.startsWith(gajiSayaPeriod)).sort((a,b)=>b.id-a.id);
   return `<div class="grid g2">
   <div class="card"><div class="spread"><h3 class="sec">Slip Gaji Saya — ${gajiSayaPeriod}</h3>
@@ -1219,6 +1287,7 @@ function vGajiSaya(){
   </div><div class="note" style="margin-top:13px">Halaman ini hanya menampilkan gaji dan kasbon Anda sendiri.</div></div></div>`;
 }
 function bindGajiSaya(){
+  if(!document.getElementById("gajiSayaMonth"))return;
   document.getElementById("gajiSayaMonth").onchange=e=>{if(e.target.value){gajiSayaPeriod=e.target.value;render()}};
   document.getElementById("slipSayaCopy").onclick=async()=>{
     const row=payroll(gajiSayaPeriod).find(r=>r.employee.id===currentUser.employeeId);
@@ -1259,8 +1328,13 @@ function render(){
   const nav=NAV.find(n=>n.id===view);
   document.getElementById("pageTitle").textContent=nav.label;
   document.getElementById("pageSub").textContent=nav.sub;
-  document.getElementById("view").innerHTML=VIEWS[view][0]();
-  VIEWS[view][1]();
+  try{
+    document.getElementById("view").innerHTML=VIEWS[view][0]();
+    VIEWS[view][1]();
+  }catch(err){
+    console.error("Gagal menampilkan halaman "+view,err);
+    document.getElementById("view").innerHTML=`<div class="card"><h3 class="sec">Halaman gagal ditampilkan</h3><p class="small muted" style="margin:8px 0 14px">Ada data yang tidak konsisten. Coba muat ulang halaman; bila masih terjadi, kabari admin.</p><button class="btn" onclick="location.reload()">Muat Ulang</button></div>`;
+  }
   window.scrollTo(0,0);
 }
 function tick(){const d=witaNow();document.getElementById("clock").textContent=d.toLocaleDateString("id-ID",{weekday:"short",day:"numeric",month:"short"})+" · "+String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0")+":"+String(d.getSeconds()).padStart(2,"0")+" WITA"}
