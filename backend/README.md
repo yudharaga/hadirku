@@ -42,23 +42,28 @@ persis seperti sekarang (mode lokal demo, login admin/admin123 & putu/putu123).
    (sekali pakai, jangan dibagikan). SQL aman dijalankan ulang.
 4. **Isi config client:** di `index.html` baris ±158, isi
    `SUPABASE_URL` dan `SUPABASE_ANON_KEY` dari langkah 1.
-5. **Buat admin pertama:** buka aplikasi → *Punya kode undangan? Buat akun* →
-   username `admin`, buat password sendiri, masukkan `bootstrap_code`.
+5. **Buat admin pertama (instalasi baru saja):** jalur bootstrap lama —
+   bila UI login sederhana sudah terpasang dan belum ada admin sama sekali,
+   buat user Auth `admin@hadirku.local` + profil admin dari dashboard/SQL.
+   Instalasi yang sudah punya admin tidak perlu langkah ini.
    Login pertama admin otomatis mengunggah master data awal (3 project +
    6 pekerja contoh + pengaturan gaji) **tanpa** riwayat absensi/kasbon
    contoh — sesuaikan/hapus data contoh itu dari menu Project & Pekerja
    sebelum dipakai beneran.
-6. **Buat akun karyawan:** admin masuk menu *User & Role* → tambah user
-   seperti biasa (kolom password diabaikan di mode backend) → aplikasi
-   menampilkan **kode undangan**. Berikan kode itu ke karyawannya; dia membuka
-   HadirKu → *Punya kode undangan? Buat akun* → username harus persis sama
-   dengan yang dibuat admin, password dibuat sendiri, masukkan kode.
-   Kode sekali pakai dan terikat username.
+6. **Buat akun karyawan (login sederhana, tanpa kode):** admin masuk menu
+   *User & Role* → tambah user, isi username + **password awal** (kosongkan
+   bila ingin dibuatkan otomatis; ditampilkan sekali sesudah akun jadi).
+   Berikan username + password awal itu ke karyawannya — dia tinggal login,
+   lalu bisa mengganti password sendiri lewat tombol *Ganti Password* di
+   sidebar. Di belakang layar aplikasi memakai client Supabase kedua untuk
+   mendaftarkan akun itu (sesi admin tidak terganggu); mekanisme undangan
+   lama hanya internal/kompatibilitas akun lama dan tidak tampil di UI.
    - Ubah role/status/nama user tetap dari menu User & Role.
    - Hapus user menghapus profilnya (akses langsung mati); akun Auth-nya
      masih ada di dashboard Supabase dan bisa dihapus manual di sana.
    - Username tidak bisa diganti; password user lain tidak bisa diganti dari
-     aplikasi (reset lewat Authentication → Users di dashboard bila darurat).
+     aplikasi (orangnya mengganti sendiri; reset lewat Authentication →
+     Users di dashboard bila darurat).
 7. **Deploy GitHub Pages:** salin `index.html` (+ `sw.js`, manifest, ikon bila
    berubah) ke repo `yudharaga/hadirku`, commit, push, lalu verifikasi URL
    live dan login admin+karyawan dari dua perangkat berbeda.

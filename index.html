@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>HadirKu — Absensi, Project & Payroll</title>
 <meta name="description" content="HadirKu: absensi wajah dan GPS, master project, biaya tenaga, gaji, kasbon, dan slip gaji.">
-<!-- HADIRKU-FACE-v1 · HADIRKU-CASCADE-DELETE-v1 · HADIRKU-NAV-FIX-v1 · HADIRKU-LOGIN-CLEAN-v1 · HADIRKU-GLASS-v1 · HADIRKU-PROJECT-PAYROLL-v1 · HADIRKU-PWA-v4 · HADIRKU-CLEAN-LABEL-v1 · HADIRKU-NO-PRICE-v1 -->
+<!-- HADIRKU-SIMPLE-LOGIN-v1 · HADIRKU-FACE-v1 · HADIRKU-CASCADE-DELETE-v1 · HADIRKU-NAV-FIX-v1 · HADIRKU-LOGIN-CLEAN-v1 · HADIRKU-GLASS-v1 · HADIRKU-PROJECT-PAYROLL-v1 · HADIRKU-PWA-v4 · HADIRKU-CLEAN-LABEL-v1 · HADIRKU-NO-PRICE-v1 -->
 <meta name="theme-color" content="#0b2a4a">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -219,22 +219,23 @@ aside .foot{padding:8px 2px 2px}
 .side-account .acc-meta{color:#bcd6f2;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .side-account .acc-status{display:flex;align-items:center;gap:6px;color:#86efac;font-size:11.5px;font-weight:700;margin-top:3px}
 .side-account .acc-dot{width:8px;height:8px;border-radius:50%;background:#22c55e;box-shadow:0 0 0 3px rgba(34,197,94,.25);flex:0 0 8px}
-#logoutBtn{width:100%;margin-top:11px;gap:8px}
-#logoutBtn svg{width:16px;height:16px;flex:0 0 16px}
+#logoutBtn,#changePwBtn{width:100%;margin-top:11px;gap:8px}
+#changePwBtn{margin-top:8px}
+#logoutBtn svg,#changePwBtn svg{width:16px;height:16px;flex:0 0 16px}
 body.side-collapsed aside .foot{display:block}
 body.side-collapsed .side-account{padding:8px 4px}
 body.side-collapsed .side-account .acc-row{justify-content:center}
 body.side-collapsed .side-account .acc-text{display:none}
-body.side-collapsed #logoutBtn{padding:10px 0}
-body.side-collapsed #logoutBtn .lb{display:none}
+body.side-collapsed #logoutBtn,body.side-collapsed #changePwBtn{padding:10px 0}
+body.side-collapsed #logoutBtn .lb,body.side-collapsed #changePwBtn .lb{display:none}
 @media(max-width:900px){
  .topbar .row{flex-wrap:wrap;justify-content:flex-end}
  .topbar .clock{font-size:12.5px}
  body.side-collapsed .side-account{padding:12px}
  body.side-collapsed .side-account .acc-row{justify-content:flex-start}
  body.side-collapsed .side-account .acc-text{display:block}
- body.side-collapsed #logoutBtn{padding:11px 16px}
- body.side-collapsed #logoutBtn .lb{display:inline}
+ body.side-collapsed #logoutBtn,body.side-collapsed #changePwBtn{padding:11px 16px}
+ body.side-collapsed #logoutBtn .lb,body.side-collapsed #changePwBtn .lb{display:inline}
 }
 </style>
 </head>
@@ -250,10 +251,8 @@ body.side-collapsed #logoutBtn .lb{display:none}
       <h1>Masuk HadirKu</h1>
       <div><label class="lab" for="username">Username</label><input type="text" id="username" autocomplete="username" placeholder="username"></div>
       <div><label class="lab" for="password">Password</label><input type="password" id="password" autocomplete="current-password" placeholder="••••••••"></div>
-      <div class="hidden" id="inviteWrap"><label class="lab" for="inviteCode">Kode undangan dari admin</label><input type="text" id="inviteCode" autocomplete="off" placeholder="cth. HADIRKU-XXXXXX-XXXX"></div>
       <div class="err hidden" id="loginErr">Username atau password salah, atau akun tidak aktif. Periksa kembali.</div>
       <button class="btn" type="submit" id="loginSubmit" style="padding:14px">Masuk HadirKu</button>
-      <button type="button" class="btn ghost small hidden" id="toggleRegister">Punya kode undangan? Buat akun</button>
       <div class="install-box" id="installBox">
         <button type="button" class="btn ghost small" id="installBtn">Pasang di HP</button>
         <div class="hidden" id="installHelp">
@@ -283,6 +282,7 @@ body.side-collapsed #logoutBtn .lb{display:none}
         <div class="acc-meta" id="sideMeta">—</div>
         <div class="acc-status"><span class="acc-dot"></span><span id="sideStatus">Terhubung</span></div>
       </div></div>
+      <button class="btn ghost small" id="changePwBtn" type="button" title="Ganti Password" aria-label="Ganti Password"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7.5" cy="15.5" r="4.5"/><path d="m11 12 9.5-9.5"/><path d="M15.5 7.5 18 10"/></svg><span class="lb">Ganti Password</span></button>
       <button class="btn ghost small" id="logoutBtn" type="button" title="Keluar" aria-label="Keluar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/></svg><span class="lb">Keluar</span></button>
     </div></div>
   </aside>
@@ -399,7 +399,7 @@ function normalizeData(){
 }
 normalizeData();
 let myProfile=null,baselineRows=null,baselineSettings=null,baselineProfiles=null;
-let syncTimer=null,syncing=false,registerMode=false;
+let syncTimer=null,syncing=false;
 function save(){try{localStorage.setItem(LS_KEY,JSON.stringify(S))}catch(e){}
   if(typeof scheduleSync==="function")scheduleSync()}
 save();
@@ -663,7 +663,7 @@ async function loadFromServer(){
 }
 async function enterBackend(userId){
   myProfile=await fetchProfile(userId);
-  if(!myProfile)throw new Error("Akun ini belum terhubung ke perusahaan. Daftar memakai kode undangan dari admin.");
+  if(!myProfile)throw new Error("Akun ini belum terhubung ke perusahaan. Minta admin membuatkan akun dari menu User & Role.");
   if(!myProfile.active)throw new Error("Akun tidak aktif. Hubungi admin.");
   await flushQueue();           // kirim antrean offline akun ini dulu
   await loadFromServer();
@@ -673,38 +673,24 @@ async function enterBackend(userId){
 function loginError(msg){
   const el=document.getElementById("loginErr");el.textContent=msg;el.classList.remove("hidden");
 }
+/* HADIRKU-SIMPLE-LOGIN-v1: login cukup username + password.
+   Akun dibuatkan admin dari menu User & Role; tidak ada kode undangan
+   yang perlu dimasukkan karyawan. */
 async function backendLogin(){
   const u=username.value.trim().toLowerCase();
-  if(registerMode){
-    const code=document.getElementById("inviteCode").value.trim().toUpperCase();
-    if(!/^[a-z0-9._]{3,30}$/.test(u))return loginError("Username 3–30 karakter: huruf kecil, angka, titik, atau underscore.");
-    if(password.value.length<6)return loginError("Password minimal 6 karakter.");
-    if(!code)return loginError("Kode undangan wajib diisi.");
-    const {data,error}=await sb.auth.signUp({email:authEmail(u),password:password.value});
-    if(error&&/already/i.test(error.message)){
-      // Akun sudah kebentuk dari percobaan sebelumnya: masuk lalu klaim kode.
-      const {error:siErr}=await sb.auth.signInWithPassword({email:authEmail(u),password:password.value});
-      if(siErr)return loginError("Username sudah terdaftar dengan password lain. Pakai password yang sama seperti percobaan pertama, atau hubungi admin.");
-    }else if(error)return loginError("Pendaftaran gagal: "+error.message);
-    if(!error&&!data.session){
-      // Username mungkin sudah terdaftar dari percobaan sebelumnya yang
-      // klaim kodenya gagal: masuk dengan password yang sama, lalu klaim.
-      const {error:siErr}=await sb.auth.signInWithPassword({email:authEmail(u),password:password.value});
-      if(siErr)return loginError("Pendaftaran butuh konfirmasi email, atau username sudah terdaftar dengan password lain. Admin: matikan 'Confirm email' di Supabase Authentication, lalu coba lagi.");
-    }
-    const {error:claimErr}=await sb.rpc("claim_invite",{p_code:code});
-    if(claimErr){await sb.auth.signOut();return loginError("Kode undangan ditolak: "+claimErr.message)}
-  }else{
-    const {error}=await sb.auth.signInWithPassword({email:authEmail(u),password:password.value});
-    if(error)return loginError("Username atau password salah, atau akun belum terdaftar.");
-  }
+  const {error}=await sb.auth.signInWithPassword({email:authEmail(u),password:password.value});
+  if(error)return loginError("Username atau password salah, atau akun belum dibuatkan admin.");
   const {data:{user}}=await sb.auth.getUser();
   try{await enterBackend(user.id)}
   catch(e){await sb.auth.signOut();myProfile=null;loginError(e.message)}
 }
-/* Tambah user di mode backend = buat kode undangan (admin tidak bisa membuat
-   akun Auth orang lain tanpa service-role key). Form yang sama tetap dipakai;
-   kolom password diabaikan karena orangnya membuat password sendiri. */
+/* HADIRKU-SIMPLE-LOGIN-v1: admin membuat akun karyawan langsung dari menu
+   User & Role (username + password awal; kosong = dibuatkan otomatis dan
+   ditampilkan sekali). Di belakang layar aplikasi memakai client Supabase
+   kedua (sesi admin tidak terganggu) untuk mendaftarkan akun itu dan
+   menghubungkannya ke perusahaan — karyawan tinggal login, tanpa kode.
+   Mekanisme undangan lama hanya dipakai internal di sini dan untuk
+   kompatibilitas akun lama; tidak tampil di UI. */
 async function backendUserSubmit(err){
   const id=ufId.value?+ufId.value:null;
   const existing=id?S.users.find(u=>u.id===id):null;
@@ -713,11 +699,13 @@ async function backendUserSubmit(err){
   if(!name)return err("Nama wajib diisi.");
   if(!/^[a-z0-9._]{3,30}$/.test(uname))return err("Username 3–30 karakter: huruf kecil, angka, titik, atau underscore.");
   if(S.users.some(u=>u.username===uname&&u.id!==id))return err("Username sudah dipakai user lain.");
-  let employeeId=null;
+  const initialPassword=ufPassword.value||("Hadirku-"+Math.random().toString(36).slice(2,8).toUpperCase());
+  if(!existing&&initialPassword.length<6)return err("Password awal minimal 6 karakter, atau kosongkan agar dibuatkan otomatis.");
+  let employeeId=null,createdEmployeeId=null;
   if(role==="karyawan"){
     const empData={name,position:ufPos.value,projectId:+ufProj.value,wageType:ufWageType.value,
       wageIdr:Math.max(0,+ufWage.value||0),shiftStart:ufStart.value||"08:00",shiftEnd:ufEnd.value||"17:00"};
-    if(ufEmployee.value==="new"){employeeId=S.nextEmp++;S.employees.push({id:employeeId,...empData})}
+    if(ufEmployee.value==="new"){employeeId=S.nextEmp++;createdEmployeeId=employeeId;S.employees.push({id:employeeId,...empData})}
     else{
       employeeId=+ufEmployee.value;
       if(S.users.some(u=>u.employeeId===employeeId&&u.id!==id))return err("Data pekerja itu sudah terhubung ke akun karyawan lain.");
@@ -725,25 +713,68 @@ async function backendUserSubmit(err){
     }
   }
   if(existing){
-    if(uname!==existing.username)return err("Username tidak bisa diganti di mode backend. Buat undangan baru bila perlu.");
-    if(ufPassword.value)return err("Password user lain tidak bisa diganti dari sini. Orang tersebut mengganti passwordnya sendiri / admin reset di Supabase.");
+    if(uname!==existing.username)return err("Username tidak bisa diganti. Buat akun baru bila perlu.");
+    if(ufPassword.value)return err("Password user lain tidak bisa diganti dari sini. Orang tersebut mengganti passwordnya sendiri lewat tombol Ganti Password di sidebar.");
     const g=guardAdminChange(existing,role,active);if(g)return err(g);
     Object.assign(existing,{name,role,active,employeeId});
     if(existing.id===currentUser.id)currentUser=existing;
     save();toast("User "+name+" diperbarui");render();return;
   }
   save();collectAndQueue();await flushQueue(); // pastikan data pekerja baru sampai server dulu
+  const rollbackEmployee=async()=>{
+    if(createdEmployeeId!=null){
+      S.employees=S.employees.filter(e=>e.id!==createdEmployeeId);
+      save();collectAndQueue();await flushQueue();
+    }
+  };
   const code="HADIRKU-"+Math.random().toString(36).slice(2,8).toUpperCase()
              +"-"+Math.random().toString(36).slice(2,6).toUpperCase();
-  const {error}=await sb.from("invites").insert({company_id:myProfile.company_id,code,
+  const {error:invErr}=await sb.from("invites").insert({company_id:myProfile.company_id,code,
     username:uname,name,role,employee_id:employeeId});
-  if(error)return err("Gagal membuat kode undangan: "+error.message);
-  alert("Kode undangan untuk "+name+" (@"+uname+", "+roleLabel(role)+"):\n\n"+code+
-        "\n\nBerikan kode ini ke orangnya. Dia membuka HadirKu, memilih 'Punya kode undangan?', "+
-        "mengisi username persis @"+uname+", membuat password sendiri, lalu memasukkan kode ini. Kode sekali pakai.");
+  if(invErr){await rollbackEmployee();return err("Gagal membuat akun: "+invErr.message)}
+  const cleanupInvite=async()=>{try{await sb.from("invites").delete().eq("code",code)}catch(e){}};
+  // Client kedua khusus pendaftaran akun baru: sesi admin di client utama
+  // tidak berubah, karyawan tidak perlu memasukkan kode apa pun.
+  const prov=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY,
+    {auth:{storageKey:"hadirku-provision",persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}});
+  try{
+    const {data:signUpData,error:signUpErr}=await prov.auth.signUp({email:authEmail(uname),password:initialPassword});
+    if(signUpErr||!signUpData.session){
+      // Username mungkin sudah terdaftar (mis. akun lama/percobaan gagal):
+      // coba masuk dengan password awal ini, lalu hubungkan bila belum punya profil.
+      if(signUpErr&&/rate limit|too many/i.test(signUpErr.message)){
+        await cleanupInvite();await rollbackEmployee();
+        return err("Server membatasi pembuatan akun sesaat (rate limit). Tunggu beberapa menit, lalu coba lagi.");
+      }
+      const {error:siErr}=await prov.auth.signInWithPassword({email:authEmail(uname),password:initialPassword});
+      if(siErr){
+        await cleanupInvite();await rollbackEmployee();
+        return err("Username @"+uname+" sudah terdaftar dengan password lain. Pakai username lain.");
+      }
+    }
+    const {error:claimErr}=await prov.rpc("claim_invite",{p_code:code});
+    if(claimErr){
+      await cleanupInvite();await rollbackEmployee();
+      return err(/sudah punya profil/i.test(claimErr.message)
+        ?"Username @"+uname+" sudah punya akun HadirKu. Pakai username lain."
+        :"Gagal menghubungkan akun @"+uname+": "+claimErr.message);
+    }
+  }finally{
+    try{await prov.auth.signOut()}catch(e){}
+  }
+  if(!active){
+    await sb.from("profiles").update({active:false})
+      .eq("company_id",myProfile.company_id).eq("username",uname);
+  }
+  await loadFromServer();
+  alert("Akun "+name+" berhasil dibuat ("+roleLabel(role)+").\n\n"+
+        "Username: "+uname+"\nPassword awal: "+initialPassword+
+        "\n\nBerikan username + password awal ini ke orangnya. Dia tinggal "+
+        "login, lalu bisa mengganti password sendiri lewat tombol "+
+        "'Ganti Password' di sidebar. Catat sekarang — password ini tidak "+
+        "ditampilkan lagi.");
   render();
 }
-
 let currentUser=null;
 const findUser=username=>S.users.find(u=>u.username===String(username||"").trim().toLowerCase());
 const activeAdmins=()=>S.users.filter(u=>u.role==="admin"&&u.active);
@@ -1448,7 +1479,7 @@ function guardAdminChange(u,nextRole,nextActive){
 function vUser(){
   return `<div class="grid g2">
   <div class="card"><div class="spread"><h3 class="sec">Daftar User</h3><span class="badge">${S.users.length} AKUN</span></div>
-  <p class="small muted" style="margin:6px 0 12px">Admin melihat semua menu. Karyawan hanya melihat absensi, riwayat, gaji, dan pengajuannya sendiri. Password tidak ditampilkan.</p>
+  <p class="small muted" style="margin:6px 0 12px">Admin melihat semua menu. Karyawan hanya melihat absensi, riwayat, gaji, dan pengajuannya sendiri. Buat akun di sini: karyawan tinggal login username + password awal, tanpa kode apa pun.</p>
   <div class="tblwrap"><table><thead><tr><th>User</th><th>Role</th><th>Terhubung ke</th><th>Status</th><th></th></tr></thead><tbody>
   ${S.users.map(u=>{const e=u.employeeId?emp(u.employeeId):null;return `<tr>
     <td><b>${esc(u.name)}</b><br><span class="small muted">@${esc(u.username)}${u.id===currentUser.id?" · Anda":""}</span></td>
@@ -1466,7 +1497,7 @@ function vUser(){
     <input type="hidden" id="ufId">
     <div class="full"><label class="lab">Nama</label><input type="text" id="ufName" required placeholder="cth. Sari Admin / Wayan Sudana"></div>
     <div><label class="lab">Username</label><input type="text" id="ufUsername" required placeholder="cth. sari" autocomplete="off"></div>
-    <div><label class="lab">Password</label><input type="password" id="ufPassword" placeholder="minimal 6 karakter" autocomplete="new-password"></div>
+    <div><label class="lab">Password awal</label><input type="password" id="ufPassword" placeholder="kosongkan = dibuatkan otomatis" autocomplete="new-password"></div>
     <div><label class="lab">Role</label><select id="ufRole"><option value="admin">Admin — semua menu</option><option value="karyawan">Karyawan — halaman sendiri</option></select></div>
     <div><label class="lab">Status</label><select id="ufActive"><option value="1">Aktif</option><option value="0">Nonaktif</option></select></div>
     <div class="full hidden" id="ufEmpWrap">
@@ -1496,7 +1527,7 @@ function bindUser(){
     const u=S.users.find(x=>x.id===+b.dataset.edituser);if(!u)return;
     document.getElementById("userFormTitle").textContent="Ubah User — "+u.name;
     ufId.value=u.id;ufName.value=u.name;ufUsername.value=u.username;ufPassword.value="";
-    ufPassword.placeholder="Kosongkan bila password tidak diganti";
+    ufPassword.placeholder="Password hanya untuk user baru";
     ufRole.value=u.role;ufActive.value=u.active?"1":"0";syncRole();
     if(u.role==="karyawan"&&u.employeeId){ufEmployee.value=String(u.employeeId);fillEmp(u.employeeId)}
     document.getElementById("ufCancel").classList.remove("hidden");
@@ -1714,17 +1745,6 @@ function enterApp(user){
   sessionStorage.removeItem("hadirku-login");
   render();
 }
-/* HADIRKU-LOGIN-CLEAN-v1: keterangan login dihapus, tombol isi admin ikut hilang */
-document.getElementById("toggleRegister").onclick=()=>{
-  registerMode=!registerMode;
-  document.getElementById("inviteWrap").classList.toggle("hidden",!registerMode);
-  document.getElementById("loginSubmit").textContent=registerMode?"Buat akun & masuk":"Masuk HadirKu";
-  document.getElementById("toggleRegister").textContent=registerMode?"Sudah punya akun? Masuk":"Punya kode undangan? Buat akun";
-  document.getElementById("loginErr").classList.add("hidden");
-};
-if(BACKEND_MODE){
-  document.getElementById("toggleRegister").classList.remove("hidden");
-}
 document.getElementById("loginForm").onsubmit=e=>{e.preventDefault();
   if(BACKEND_MODE){backendLogin();return}
   const user=findUser(username.value);
@@ -1732,6 +1752,42 @@ document.getElementById("loginForm").onsubmit=e=>{e.preventDefault();
     enterApp(user);
   }else document.getElementById("loginErr").classList.remove("hidden");
 };
+/* HADIRKU-SIMPLE-LOGIN-v1: ganti password sendiri (admin & karyawan). */
+function openChangePassword(){
+  const root=document.getElementById("modalRoot");
+  root.innerHTML=`<div class="modal"><div class="box" style="max-width:440px">
+    <h3 class="sec">Ganti Password</h3>
+    <p class="small muted" style="margin:8px 0 14px">Untuk akun @${esc(currentUser?currentUser.username:"")}. Password baru minimal 6 karakter.</p>
+    <form id="changePwForm" class="formgrid">
+      ${BACKEND_MODE?'<div class="full"><label class="lab">Password sekarang</label><input type="password" id="cpCurrent" autocomplete="current-password" required></div>':""}
+      <div class="full"><label class="lab">Password baru</label><input type="password" id="cpNew" autocomplete="new-password" required placeholder="minimal 6 karakter"></div>
+      <div class="full"><label class="lab">Ulangi password baru</label><input type="password" id="cpConfirm" autocomplete="new-password" required></div>
+      <div class="full err hidden" id="cpErr"></div>
+      <div class="full row" style="justify-content:flex-end"><button class="btn ghost" type="button" id="cpCancel">Batal</button><button class="btn" type="submit" id="cpSubmit">Simpan Password</button></div>
+    </form></div></div>`;
+  const err=m=>{const el=document.getElementById("cpErr");el.textContent=m;el.classList.remove("hidden")};
+  document.getElementById("cpCancel").onclick=()=>root.innerHTML="";
+  document.getElementById("changePwForm").onsubmit=async e=>{
+    e.preventDefault();
+    const next=document.getElementById("cpNew").value;
+    if(next.length<6)return err("Password baru minimal 6 karakter.");
+    if(next!==document.getElementById("cpConfirm").value)return err("Ulangi password baru tidak sama.");
+    const btn=document.getElementById("cpSubmit");btn.disabled=true;btn.textContent="Menyimpan…";
+    try{
+      if(BACKEND_MODE){
+        const {error:siErr}=await sb.auth.signInWithPassword(
+          {email:authEmail(currentUser.username),password:document.getElementById("cpCurrent").value});
+        if(siErr)return err("Password sekarang salah.");
+        const {error}=await sb.auth.updateUser({password:next});
+        if(error)return err("Gagal mengganti password: "+error.message);
+      }else{
+        currentUser.password=next;save();
+      }
+      root.innerHTML="";toast("Password berhasil diganti. Pakai password baru saat login berikutnya.");
+    }finally{btn.disabled=false;btn.textContent="Simpan Password"}
+  };
+}
+document.getElementById("changePwBtn").onclick=openChangePassword;
 const doLogout=async()=>{
   if(BACKEND_MODE&&loadQueue().ops.length&&!confirm("Masih ada perubahan yang belum tersinkron. Tetap keluar? Antrean tetap tersimpan dan dikirim saat akun ini masuk lagi."))return;
   sessionStorage.removeItem("hadirku-user");sessionStorage.removeItem("hadirku-login");
@@ -1762,9 +1818,14 @@ document.getElementById("logoutBtnTop").onclick=doLogout;
   var installDone=document.getElementById("installDone");
   var deferredPrompt=null;
   var standalone=window.matchMedia("(display-mode: standalone)").matches||window.navigator.standalone===true;
-  if(standalone&&installBtn){
-    installBtn.classList.add("hidden");
-    if(installDone)installDone.classList.remove("hidden");
+  /* HADIRKU-SIMPLE-LOGIN-v1: di dalam APK (WebView/file android_asset) dan
+     PWA terpasang, tombol Pasang di HP disembunyikan total. */
+  var inApk=location.protocol==="file:"||/HadirKuAPK|; wv\)/.test(navigator.userAgent||"");
+  var installBox=document.getElementById("installBox");
+  if(inApk||standalone){
+    if(installBox)installBox.classList.add("hidden");
+    if(installBtn)installBtn.classList.add("hidden");
+    if(installHelp)installHelp.classList.add("hidden");
   }
   window.addEventListener("beforeinstallprompt",function(e){
     e.preventDefault();
@@ -1773,6 +1834,7 @@ document.getElementById("logoutBtnTop").onclick=doLogout;
   });
   window.addEventListener("appinstalled",function(){
     deferredPrompt=null;
+    if(installBox)installBox.classList.add("hidden");
     if(installBtn)installBtn.classList.add("hidden");
     if(installHelp)installHelp.classList.add("hidden");
     if(installDone)installDone.classList.remove("hidden");
@@ -1782,6 +1844,7 @@ document.getElementById("logoutBtnTop").onclick=doLogout;
       deferredPrompt.prompt();
       deferredPrompt.userChoice.then(function(choice){
         if(choice&&choice.outcome==="accepted"){
+          if(installBox)installBox.classList.add("hidden");
           installBtn.classList.add("hidden");
           if(installDone)installDone.classList.remove("hidden");
         }else if(installHelp){
@@ -1822,8 +1885,4 @@ document.getElementById("logoutBtnTop").onclick=doLogout;
 })();
 </script>
 
-<script>
-/* HADIRKU-GLASS-v1 login swap animation hook (fungsi login tidak diubah) */
-(function(){var t=document.getElementById('toggleRegister');if(t)t.addEventListener('click',function(){document.body.classList.toggle('login-swap')});})();
-</script>
 </body>
