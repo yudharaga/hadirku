@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>HadirKu — Absensi, Project & Payroll</title>
 <meta name="description" content="HadirKu: absensi wajah dan GPS, master project, biaya tenaga, gaji, kasbon, dan slip gaji.">
-<!-- HADIRKU-NAV-FIX-v1 · HADIRKU-LOGIN-CLEAN-v1 · HADIRKU-GLASS-v1 · HADIRKU-PROJECT-PAYROLL-v1 · HADIRKU-PWA-v4 · HADIRKU-CLEAN-LABEL-v1 · HADIRKU-NO-PRICE-v1 -->
+<!-- HADIRKU-CASCADE-DELETE-v1 · HADIRKU-NAV-FIX-v1 · HADIRKU-LOGIN-CLEAN-v1 · HADIRKU-GLASS-v1 · HADIRKU-PROJECT-PAYROLL-v1 · HADIRKU-PWA-v4 · HADIRKU-CLEAN-LABEL-v1 · HADIRKU-NO-PRICE-v1 -->
 <meta name="theme-color" content="#0b2a4a">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -436,6 +436,48 @@ function diffRows(baseline,current){
 }
 const profileToUser=p=>({id:p.local_id,name:p.name,username:p.username,role:p.role,
   employeeId:p.employee_id,active:p.active!==false,profileId:p.id});
+/* HADIRKU-CASCADE-DELETE-v1: hapus pekerja = hapus SEMUA log terkaitnya
+   (absensi/aktivitas, pengajuan, kasbon/potongan, lembur, pembayaran gaji)
+   + akun karyawan terhubung. Akun admin terhubung hanya dilepas tautannya
+   (login admin tidak ikut hilang). Undangan server dihapus terpisah via
+   antrean op invite-delete. Mengembalikan jumlah baris terhapus per koleksi
+   agar diff sinkronisasi mengirim delete berurutan ke server (API admin). */
+const EMPLOYEE_LOG_COLLECTIONS=["attendance","requests","cash","overtime","payments"];
+function cascadeDeleteEmployee(state,employeeId){
+  const counts={};
+  for(const c of EMPLOYEE_LOG_COLLECTIONS){
+    const before=(state[c]||[]).length;
+    state[c]=(state[c]||[]).filter(x=>x.employeeId!==employeeId);
+    counts[c]=before-state[c].length;
+  }
+  const beforeEmp=(state.employees||[]).length;
+  state.employees=(state.employees||[]).filter(e=>e.id!==employeeId);
+  counts.employees=beforeEmp-state.employees.length;
+  const beforeUsers=(state.users||[]).length;
+  state.users=(state.users||[]).filter(u=>!(u.employeeId===employeeId&&u.role!=="admin"));
+  state.users.forEach(u=>{if(u.employeeId===employeeId)u.employeeId=null});
+  counts.users=beforeUsers-state.users.length;
+  return counts;
+}
+/* Log yatim: pekerja sudah terhapus sebelum cascade ada (mis. pekerja contoh
+   dibersihkan) — buang log/akun karyawan yang menunjuk pekerja yang sudah
+   tidak ada, supaya dashboard reset sesuai data tersisa. Hanya dijalankan
+   admin (RLS: karyawan tidak boleh menghapus absensi). */
+function pruneOrphanLogs(state){
+  const valid=new Set((state.employees||[]).map(e=>e.id));
+  const counts={};let total=0;
+  for(const c of EMPLOYEE_LOG_COLLECTIONS){
+    const before=(state[c]||[]).length;
+    state[c]=(state[c]||[]).filter(x=>valid.has(x.employeeId));
+    counts[c]=before-state[c].length;total+=counts[c];
+  }
+  const beforeUsers=(state.users||[]).length;
+  state.users=(state.users||[]).filter(u=>u.role==="admin"||valid.has(u.employeeId));
+  state.users.forEach(u=>{if(u.employeeId!=null&&!valid.has(u.employeeId))u.employeeId=null});
+  counts.users=beforeUsers-state.users.length;total+=counts.users;
+  counts.total=total;
+  return counts;
+}
 /* SYNC-CORE-END */
 
 const sb=BACKEND_MODE?window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY):null;
@@ -504,20 +546,33 @@ async function runOp(op){
   else if(op.type==="profile-update")res=await sb.from("profiles").update(op.patch).eq("id",op.id);
   else if(op.type==="profile-delete")res=await sb.from("profiles").delete()
     .eq("company_id",op.company_id).eq("local_id",op.local_id);
+  else if(op.type==="invite-delete-by-employee")res=await sb.from("invites").delete()
+    .eq("company_id",op.company_id).eq("employee_id",op.employee_id);
   if(res&&res.error)throw res.error;
 }
 async function flushQueue(){
   if(!BACKEND_MODE||syncing||!myProfile)return;
-  const q=loadQueue();
-  if(q.username&&q.username!==myProfile.username)return; // antrean akun lain, jangan kirim
-  if(!q.ops.length)return refreshSyncStatus();
+  const first=loadQueue();
+  if(first.username&&first.username!==myProfile.username)return; // antrean akun lain, jangan kirim
+  if(!first.ops.length)return refreshSyncStatus();
   syncing=true;refreshSyncStatus();
-  while(q.ops.length){
-    try{await runOp(q.ops[0]);q.ops.shift();storeQueue(q)}
+  /* Muat ulang antrean tiap op selesai: op baru yang masuk selagi sinkronisasi
+     berjalan (mis. delete log yatim saat login) tidak boleh tertimpa salinan
+     antrean lama. */
+  const dropDone=op=>{
+    const q=loadQueue();
+    if(q.ops.length&&JSON.stringify(q.ops[0])===JSON.stringify(op))q.ops.shift();
+    storeQueue(q);return q;
+  };
+  while(true){
+    const q=loadQueue();
+    if(!q.ops.length)break;
+    const op=q.ops[0];
+    try{await runOp(op);dropDone(op)}
     catch(e){
       syncing=false;
       if(e&&e.code==="23505"){ // bentrok unik: absen masuk dobel / bayar dobel / id bentrok
-        q.ops.shift();storeQueue(q);
+        dropDone(op);
         toast("Server menolak perubahan dobel (absen/bayar/id bentrok). Data dimuat ulang dari server.");
         await loadFromServer();return flushQueue();
       }
@@ -563,6 +618,22 @@ async function loadFromServer(){
   }
   baselineProfiles={};
   for(const u of S.users)baselineProfiles[u.id]={name:u.name,role:u.role,active:u.active,employee_id:u.employeeId};
+  /* HADIRKU-CASCADE-DELETE-v1: admin membuka aplikasi = log yatim pekerja
+     yang sudah terhapus dibersihkan dari server (diff terhadap baseline
+     menghasilkan delete), dashboard langsung reset sesuai data tersisa. */
+  let pruned=null;
+  if(!firstRun&&myProfile.role==="admin"){
+    pruned=pruneOrphanLogs(S);
+    try{
+      const {data:invites}=await sb.from("invites").select("employee_id")
+        .eq("company_id",myProfile.company_id);
+      const validIds=new Set(S.employees.map(e=>e.id));
+      const orphanEmpIds=[...new Set((invites||[]).map(i=>i.employee_id)
+        .filter(id=>id!=null&&!validIds.has(id)))];
+      if(orphanEmpIds.length)enqueueOps(orphanEmpIds.map(id=>
+        ({table:"invites",type:"invite-delete-by-employee",employee_id:id,company_id:myProfile.company_id})));
+    }catch(e){console.warn("Cek undangan yatim gagal:",e&&e.message)}
+  }
   // Counter id berbasis epoch detik: kecil kemungkinan bentrok antar perangkat.
   const epoch=Math.floor(Date.now()/1000);
   const nextAfter=arr=>Math.max(epoch,...arr.map(x=>(x.id||0)+1),1);
@@ -571,6 +642,8 @@ async function loadFromServer(){
   S.nextReq=nextAfter(S.requests);S.nextUser=nextAfter(S.users);
   try{localStorage.setItem(LS_KEY,JSON.stringify(S))}catch(e){}
   if(firstRun){collectAndQueue();toast("Master data awal diunggah ke server. Silakan sesuaikan project & pekerja.")}
+  else if(pruned&&pruned.total>0){collectAndQueue();
+    toast("Log pekerja yang sudah dihapus dibersihkan ("+pruned.total+" catatan) — dashboard direset sesuai data tersisa.")}
   refreshSyncStatus();
 }
 async function enterBackend(userId){
@@ -710,7 +783,7 @@ function projectCosts(per){
   return S.projects.map(p=>{
     const cost=rows.reduce((t,r)=>t+(r.byProj[p.id]||0),0);
     const last={};
-    S.attendance.filter(a=>a.dateKey===todayKey()&&(a.status==="diterima"||a.status==="terlambat"))
+    S.attendance.filter(a=>a.dateKey===todayKey()&&emp(a.employeeId)&&(a.status==="diterima"||a.status==="terlambat"))
       .sort((a,b)=>a.id-b.id).forEach(a=>last[a.employeeId]=a);
     const people=Object.values(last).filter(a=>a.type!=="pulang"&&a.projectId===p.id).length;
     return {p,cost,people,pct:p.budgetIdr>0?Math.min(100,cost/p.budgetIdr*100):0};
@@ -774,17 +847,18 @@ function avatar(e,size){const nm=(e&&e.name)||"?";return `<div class="avatar" st
 
 /* ---------- Views ---------- */
 function vDashboard(){
-  const tk=todayKey(),today=S.attendance.filter(a=>a.dateKey===tk);
+  const validIds=new Set(S.employees.map(e=>e.id));
+  const tk=todayKey(),today=S.attendance.filter(a=>a.dateKey===tk&&validIds.has(a.employeeId));
   const hadir=new Set(today.filter(a=>a.type==="masuk"&&(a.status==="diterima"||a.status==="terlambat")).map(a=>a.employeeId));
   const terlambat=today.filter(a=>a.type==="masuk"&&a.status==="terlambat").length;
   const ditolak=today.filter(a=>a.status.startsWith("ditolak")).length;
   const costs=projectCosts(period());
-  const feed=[...S.attendance].sort((a,b)=>b.id-a.id).slice(0,8);
+  const feed=S.attendance.filter(a=>validIds.has(a.employeeId)).sort((a,b)=>b.id-a.id).slice(0,8);
   return `
   <div class="grid g4">
     <div class="card kpi"><div class="t">Hadir hari ini</div><div class="n">${hadir.size}<span class="muted" style="font-size:17px"> / ${S.employees.length}</span></div><div class="small muted">pekerja tercatat masuk</div></div>
     <div class="card kpi"><div class="t">Terlambat</div><div class="n" style="color:var(--amber)">${terlambat}</div><div class="small muted">masuk lewat jam shift</div></div>
-    <div class="card kpi"><div class="t">Belum absen</div><div class="n">${S.employees.length-hadir.size}</div><div class="small muted">belum tercatat hari ini</div></div>
+    <div class="card kpi"><div class="t">Belum absen</div><div class="n">${Math.max(0,S.employees.length-hadir.size)}</div><div class="small muted">belum tercatat hari ini</div></div>
     <div class="card kpi"><div class="t">Ditolak</div><div class="n" style="color:var(--red)">${ditolak}</div><div class="small muted">fake GPS / luar radius</div></div>
   </div>
   <div class="card" style="margin-top:15px">
@@ -801,7 +875,7 @@ function vDashboard(){
   </div>
   <div class="grid g2" style="margin-top:15px">
     <div class="card"><h3 class="sec">Aktivitas Absensi Terakhir</h3><div class="feed">
-      ${feed.map(a=>{const e=empDisplay(a.employeeId);return `<div class="item">${avatar(e,38)}<div style="flex:1"><b>${esc(e.name)}</b> <span class="muted small">· ${esc(e.position)}</span><br><span class="small">${typeLabel(a.type)} · ${esc(proj(a.projectId)?.name||"-")} · ${fmtDate(a.dateKey)} ${a.time} · jarak ${a.distanceM} m</span></div>${statusPill(a.status)}</div>`}).join("")}
+      ${feed.map(a=>{const e=empDisplay(a.employeeId);return `<div class="item">${avatar(e,38)}<div style="flex:1"><b>${esc(e.name)}</b> <span class="muted small">· ${esc(e.position)}</span><br><span class="small">${typeLabel(a.type)} · ${esc(proj(a.projectId)?.name||"-")} · ${fmtDate(a.dateKey)} ${a.time} · jarak ${a.distanceM} m</span></div>${statusPill(a.status)}</div>`}).join("")||'<p class="muted small">Belum ada aktivitas absensi.</p>'}
     </div></div>
     <div class="card"><h3 class="sec">Alur Absensi</h3>
       <ol style="margin:8px 0 0 19px;display:grid;gap:8px" class="small">
@@ -971,9 +1045,18 @@ function bindPekerja(){
   });
   document.querySelectorAll("[data-delemp]").forEach(b=>b.onclick=()=>{
     const e=emp(+b.dataset.delemp);if(!e)return;
-    if(b.dataset.yakin!=="1"){b.dataset.yakin="1";b.textContent="Yakin hapus "+e.name+"?";setTimeout(()=>{b.dataset.yakin="";b.textContent="Hapus"},4000);return}
-    S.employees=S.employees.filter(x=>x.id!==e.id);
-    save();toast("Pekerja dihapus");render();
+    if(b.dataset.yakin!=="1"){b.dataset.yakin="1";
+      b.textContent="Yakin? Semua log "+e.name+" ikut terhapus permanen";
+      setTimeout(()=>{b.dataset.yakin="";b.textContent="Hapus"},6000);return}
+    /* HADIRKU-CASCADE-DELETE-v1: pekerja + semua log aktivitas, pengajuan,
+       kasbon, lembur, pembayaran, dan akun karyawan terhubung ikut terhapus
+       permanen; undangan server untuk pekerja ini juga dihapus. Dashboard
+       otomatis reset sesuai data pekerja yang tersisa. */
+    const counts=cascadeDeleteEmployee(S,e.id);
+    if(BACKEND_MODE&&myProfile)enqueueOps([{table:"invites",type:"invite-delete-by-employee",
+      employee_id:e.id,company_id:myProfile.company_id}]);
+    const logTotal=EMPLOYEE_LOG_COLLECTIONS.reduce((t,c)=>t+(counts[c]||0),0);
+    save();toast("Pekerja "+e.name+" dihapus permanen beserta "+logTotal+" log terkaitnya");render();
   });
   document.getElementById("efCancel").onclick=()=>render();
   document.getElementById("empForm").onsubmit=e=>{e.preventDefault();
@@ -1013,7 +1096,7 @@ function vGaji(){
     <div class="full"><button class="btn" type="submit">Catat</button></div>
   </form></div>
   <div class="card"><h3 class="sec">Kasbon & Potongan Periode Ini</h3><div class="feed">
-    ${S.cash.filter(c=>c.dateKey.startsWith(gajiPeriod)).sort((a,b)=>b.id-a.id).map(c=>{const e=empDisplay(c.employeeId);return `<div class="item">${avatar(e,36)}<div style="flex:1"><b>${esc(e.name)}</b> <span class="pill ${c.kind==="kasbon"?"p-amber":"p-grey"}">${c.kind}</span><br><span class="small muted">${fmtDate(c.dateKey)} · ${esc(c.note||"-")}</span></div><b>-${rp(c.amountIdr)}</b><button class="btn ghost small noprint" data-delcash="${c.id}">Hapus</button></div>`}).join("")||'<p class="muted small">Belum ada kasbon/potongan periode ini.</p>'}
+    ${S.cash.filter(c=>c.dateKey.startsWith(gajiPeriod)&&emp(c.employeeId)).sort((a,b)=>b.id-a.id).map(c=>{const e=empDisplay(c.employeeId);return `<div class="item">${avatar(e,36)}<div style="flex:1"><b>${esc(e.name)}</b> <span class="pill ${c.kind==="kasbon"?"p-amber":"p-grey"}">${c.kind}</span><br><span class="small muted">${fmtDate(c.dateKey)} · ${esc(c.note||"-")}</span></div><b>-${rp(c.amountIdr)}</b><button class="btn ghost small noprint" data-delcash="${c.id}">Hapus</button></div>`}).join("")||'<p class="muted small">Belum ada kasbon/potongan periode ini.</p>'}
   </div></div></div>`;
 }
 function bindGaji(){
@@ -1056,7 +1139,7 @@ function bindGaji(){
 
 let rekapMonth=period();
 function vRekap(){
-  const rows=S.attendance.filter(a=>a.dateKey.startsWith(rekapMonth)).sort((a,b)=>b.dateKey.localeCompare(a.dateKey)||b.id-a.id);
+  const rows=S.attendance.filter(a=>a.dateKey.startsWith(rekapMonth)&&emp(a.employeeId)).sort((a,b)=>b.dateKey.localeCompare(a.dateKey)||b.id-a.id);
   return `<div class="card"><div class="spread"><div><h3 class="sec">Rekap Absensi ${rekapMonth}</h3><div class="small muted">${rows.length} catatan · termasuk percobaan ditolak (fake GPS / luar radius).</div></div>
   <div class="row noprint"><input type="month" id="rekapMonthIn" value="${rekapMonth}" style="width:auto">
   <button class="btn green small" id="rekapExcel">Excel</button><button class="btn red small" id="rekapPdf">Cetak / PDF</button></div></div>
@@ -1067,7 +1150,7 @@ function vRekap(){
 function bindRekap(){
   document.getElementById("rekapMonthIn").onchange=e=>{if(e.target.value){rekapMonth=e.target.value;render()}};
   document.getElementById("rekapExcel").onclick=()=>{
-    const rows=S.attendance.filter(a=>a.dateKey.startsWith(rekapMonth)).sort((a,b)=>a.dateKey.localeCompare(b.dateKey)||a.id-b.id);
+    const rows=S.attendance.filter(a=>a.dateKey.startsWith(rekapMonth)&&emp(a.employeeId)).sort((a,b)=>a.dateKey.localeCompare(b.dateKey)||a.id-b.id);
     exportExcel("Rekap Absensi HadirKu "+rekapMonth,["Tanggal","Jam","Nama","Posisi","Jenis","Project","Jarak (m)","Status"],
       rows.map(a=>{const e=empDisplay(a.employeeId);return [a.dateKey,a.time,e.name,e.position,typeLabel(a.type),proj(a.projectId)?.name||"-",a.distanceM,a.status]}),
       "rekap-absensi-"+rekapMonth+".xls");

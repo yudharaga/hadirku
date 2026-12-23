@@ -360,3 +360,28 @@ where not exists (select 1 from public.profiles)
 -- CATAT kode ini (sekali pakai, untuk daftar admin pertama username "admin"):
 select code as bootstrap_code, username as bootstrap_username
 from public.invites where is_bootstrap and used_by is null;
+
+-- ---------- Cascade hapus pekerja (HADIRKU-CASCADE-DELETE-v1) ----------
+-- Hapus baris employees = hapus semua log terkait pekerja itu di server:
+-- absensi, pengajuan, kasbon, lembur, pembayaran, undangan, dan profil
+-- karyawan terhubung. Profil admin terhubung hanya dilepas tautannya.
+-- Client HadirKu juga melakukan cascade yang sama lewat API admin, jadi
+-- trigger ini pengaman tambahan di sisi server (aman bila keduanya jalan).
+-- Jalankan ulang file ini di SQL Editor untuk mengaktifkannya di server lama.
+create or replace function public.cascade_delete_employee()
+returns trigger language plpgsql security definer set search_path = public as $$
+begin
+  delete from public.attendance where company_id = old.company_id and employee_id = old.id;
+  delete from public.requests   where company_id = old.company_id and employee_id = old.id;
+  delete from public.cash       where company_id = old.company_id and employee_id = old.id;
+  delete from public.overtime   where company_id = old.company_id and employee_id = old.id;
+  delete from public.payments   where company_id = old.company_id and employee_id = old.id;
+  delete from public.invites    where company_id = old.company_id and employee_id = old.id;
+  delete from public.profiles   where company_id = old.company_id and employee_id = old.id and role <> 'admin';
+  update public.profiles set employee_id = null
+   where company_id = old.company_id and employee_id = old.id and role = 'admin';
+  return old;
+end $$;
+drop trigger if exists employees_cascade_delete on public.employees;
+create trigger employees_cascade_delete before delete on public.employees
+  for each row execute function public.cascade_delete_employee();
